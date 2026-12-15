@@ -122,8 +122,44 @@
     .cat-add input{flex:1;padding:9px 11px;font-size:13px}
     .cat-add button{border:0;background:var(--soft);color:var(--primary);border-radius:11px;padding:0 13px;font-size:12px;font-weight:900;white-space:nowrap}
     .cat-hint{font-size:11px;color:var(--muted);margin-top:7px}
-    .pack-quick{display:flex;gap:6px;margin-top:7px}
-    .pack-quick button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;color:var(--primary)}
+    .cat-picker select{background:#fff;font-weight:800;color:var(--text);appearance:auto}
+    .opt-picker{border:1px solid var(--line);background:#fbfafe;border-radius:13px;padding:10px}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+    .seg button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:12px;font-weight:800;color:var(--text)}
+    .seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+    .opt-hint{font-size:11px;color:var(--muted);line-height:1.45;margin:0 2px 10px}
+    .opt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+    .opt-foot .cat-hint{margin:0}
+    .link-btn{border:0;background:none;color:var(--primary);font-size:11px;font-weight:800;padding:4px 2px;white-space:nowrap}
+    .cat-chip.editing{border-style:dashed}
+    .cat-chip.editing:after{content:" ×";color:var(--danger)}
+    .cat-chip.editing.on{background:#fff;color:var(--text);border-color:var(--line)}
+    .cat-chip.editing.on:before{content:""}
+    .legacy{font-size:11px;line-height:1.45;background:#fff6e8;color:#8a5a12;border-radius:10px;padding:8px 10px;margin-top:9px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .legacy button{border:0;background:#fff;color:#8a5a12;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+    .color-rows{display:grid;gap:8px;margin-top:10px}
+    .color-row{border:1px solid var(--line);background:#fff;border-radius:13px;padding:8px}
+    .color-row.missing{border-color:#f0b7be;background:#fff8f9}
+    .cr-main{display:flex;align-items:center;gap:10px}
+    .cr-thumb{flex:0 0 56px;height:56px;border-radius:11px;border:0;padding:0;overflow:hidden;background:#eceaf2;position:relative;font-size:20px;color:#908b9f}
+    .cr-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .cr-thumb.cover:after{content:"Kapak";position:absolute;left:3px;bottom:3px;background:rgba(109,93,252,.9);color:#fff;font-size:8px;font-weight:800;padding:2px 4px;border-radius:5px}
+    .cr-name{flex:1;min-width:0;font-weight:900;font-size:14px;overflow-wrap:anywhere}
+    .cr-name small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:2px}
+    .color-row.missing .cr-name small{color:var(--danger)}
+    .cr-btn{border:0;background:var(--soft);color:var(--primary);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:900}
+    .cr-del{border:0;background:#f1f0f5;color:#5f5b69;border-radius:10px;width:32px;height:32px;font-size:17px;flex:0 0 32px}
+    .cr-pick{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+    .cr-pick-title{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px}
+    .cr-pick-list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .cr-pick-list button{aspect-ratio:1;border-radius:10px;overflow:hidden;border:0;padding:0;background:#eceaf2}
+    .cr-pick-list img{width:100%;height:100%;object-fit:cover;display:block}
+    .cr-new{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;text-align:center;background:var(--soft);color:var(--primary);font-size:11px;font-weight:900;margin:0;cursor:pointer;line-height:1.3}
+    .lbl-note{font-weight:700;color:var(--muted)}
+    .color-strip{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px}
+    .color-strip figure{margin:0;flex:0 0 72px;text-align:center}
+    .color-strip img{width:72px;height:72px;object-fit:cover;border-radius:12px;display:block;background:#eceaf3}
+    .color-strip figcaption{font-size:11px;font-weight:800;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .pack-total{font-size:11px;color:var(--success);font-weight:800;margin-top:7px;min-height:14px}
     .catalog-link{word-break:break-all;background:#f5f3ff;border-radius:12px;padding:12px;font-weight:800;color:var(--primary);font-size:13px;margin:10px 0}
     .catalog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -311,14 +347,13 @@
         <input id="code" autocomplete="off" required maxlength="60" placeholder="Örn. 9520">
       </div>
       <div class="field">
-        <label>Kategori (birden fazla seçilebilir)</label>
+        <label>Kategori</label>
         <div class="cat-picker" id="categoryPicker"></div>
       </div>
       <div class="row">
         <div class="field">
           <label for="packSize">Paket İçi Adet *</label>
           <input id="packSize" type="number" inputmode="numeric" min="1" step="1" required placeholder="Örn. 10">
-          <div class="pack-quick" data-pack-for="packSize"><button type="button" data-pack="6">6'lı</button><button type="button" data-pack="10">10'lu</button></div>
         </div>
         <div class="field">
           <label for="price">Adet Fiyatı (₺)</label>
@@ -330,15 +365,13 @@
         <label for="name">Kısa Açıklama</label>
         <input id="name" maxlength="120" placeholder="Örn. Yüksek bel lazer kesim">
       </div>
-      <div class="row">
-        <div class="field">
-          <label for="colors">Renkler</label>
-          <input id="colors" maxlength="120" placeholder="Siyah, ten, pudra">
-        </div>
-        <div class="field">
-          <label for="sizes">Bedenler</label>
-          <input id="sizes" maxlength="80" placeholder="M/L, L/XL">
-        </div>
+      <div class="field">
+        <label>Bedenler</label>
+        <div class="opt-picker" id="sizePicker"></div>
+      </div>
+      <div class="field">
+        <label>Renkler <span class="lbl-note">(her renk için fotoğraf zorunlu)</span></label>
+        <div class="opt-picker" id="colorPicker"></div>
       </div>
       <div class="field">
         <label for="tags">Etiketler</label>
@@ -353,7 +386,7 @@
         <input id="arrivalDate" type="date" required>
       </div>
       <div class="field">
-        <label>Ürün Fotoğrafları *</label>
+        <label>Ek Fotoğraflar <span class="lbl-note">(renk fotoğrafı varsa isteğe bağlı)</span></label>
         <div class="photo-picker">
           <div class="photo-actions">
             <label class="file-btn">📷 Fotoğraf Çek
@@ -395,13 +428,12 @@
           <input id="bulkCode" autocomplete="off" maxlength="60" placeholder="Örn. 9520">
         </div>
         <div class="field">
-          <label>Kategori (birden fazla seçilebilir)</label>
+          <label>Kategori</label>
           <div class="cat-picker" id="bulkCategoryPicker"></div>
         </div>
         <div class="field">
           <label for="bulkPackSize">Paket İçi Adet *</label>
           <input id="bulkPackSize" type="number" inputmode="numeric" min="1" step="1" placeholder="Örn. 10">
-          <div class="pack-quick" data-pack-for="bulkPackSize"><button type="button" data-pack="6">6'lı</button><button type="button" data-pack="10">10'lu</button></div>
         </div>
         <div class="row">
           <div class="field">
@@ -417,15 +449,13 @@
           <label for="bulkName">Kısa Açıklama</label>
           <input id="bulkName" maxlength="120" placeholder="Örn. Yüksek bel lazer kesim">
         </div>
-        <div class="row">
-          <div class="field">
-            <label for="bulkColors">Renkler</label>
-            <input id="bulkColors" maxlength="120" placeholder="Siyah, ten, pudra">
-          </div>
-          <div class="field">
-            <label for="bulkSizes">Bedenler</label>
-            <input id="bulkSizes" maxlength="80" placeholder="M/L, L/XL">
-          </div>
+        <div class="field">
+          <label>Bedenler</label>
+          <div class="opt-picker" id="bulkSizePicker"></div>
+        </div>
+        <div class="field">
+          <label>Renkler <span class="lbl-note">(üstteki fotoğraf ilk renge bağlanır)</span></label>
+          <div class="opt-picker" id="bulkColorPicker"></div>
         </div>
         <div class="field">
           <label for="bulkTags">Etiketler</label>
@@ -533,6 +563,7 @@
   let bulkItems = [];
   let bulkIndex = 0;
   let bulkPreviewUrl = "";
+  let bulkPhotos = [];
   const photoUrlCache = new Map();
 
   const $ = (id) => document.getElementById(id);
@@ -875,32 +906,371 @@
   let formCategories = [];
   let bulkCategories = [];
 
+  // Kategori: açılır listeden tek seçim. Yeni kategori ekleme aynı kaldı.
   function renderCategoryPicker(containerId, selected, onChange) {
     const el = $(containerId);
     const values = categoryValues();
-    const isOn = v => selected.some(s => normalize(s) === normalize(v));
+    const current = selected[0] || "";
     el.innerHTML = `
-      <div class="cat-chips">${values.map(v => `<button type="button" class="cat-chip ${isOn(v) ? "on" : ""}" data-cat="${escapeHTML(v)}">${escapeHTML(v)}</button>`).join("")}</div>
+      <select data-cat-select aria-label="Kategori">
+        <option value="">Kategori seçin…</option>
+        ${values.map(v => `<option value="${escapeHTML(v)}" ${normalize(v) === normalize(current) ? "selected" : ""}>${escapeHTML(v)}</option>`).join("")}
+      </select>
       <div class="cat-add">
         <input type="text" maxlength="60" placeholder="Yeni kategori adı" aria-label="Yeni kategori adı">
         <button type="button" data-add-cat>+ Kategori Ekle</button>
       </div>
-      <div class="cat-hint">${selected.length ? `Seçili: ${escapeHTML(selected.join(", "))}` : "Henüz kategori seçilmedi."}</div>`;
+      ${selected.length > 1 ? `<div class="cat-hint">Bu üründe eskiden birden fazla kategori vardı (${escapeHTML(selected.join(", "))}). Kaydedince sadece seçili kategori kalır.</div>` : ""}`;
     const input = el.querySelector(".cat-add input");
     const addNew = () => {
       const value = addCustomCategory(input.value);
       if (!value) return toast("Kategori adını yazın.");
-      const next = isOn(value) ? selected : [...selected, value];
-      onChange(next);
+      onChange([value]);
       refreshCategoryControls();
       toast(`"${value}" kategorisi eklendi ve seçildi.`);
     };
-    el.querySelectorAll(".cat-chip").forEach(btn => btn.addEventListener("click", () => {
-      const v = btn.dataset.cat;
-      onChange(isOn(v) ? selected.filter(s => normalize(s) !== normalize(v)) : [...selected, v]);
-    }));
+    el.querySelector("[data-cat-select]").addEventListener("change", e => onChange(e.target.value ? [e.target.value] : []));
     el.querySelector("[data-add-cat]").addEventListener("click", addNew);
     input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addNew(); } });
+  }
+
+  // ---- Beden ve renk seçenekleri: bir kez eklenir, sonra dokunarak seçilir ----
+  const SIZE_OPTIONS_KEY = "modelArchiveSizeOptions";
+  const COLOR_OPTIONS_KEY = "modelArchiveColorOptions";
+  const DEFAULT_SIZES = ["S","M","L","XL","2XL","3XL","4XL","Standart"];
+  const DEFAULT_COLORS = ["Siyah","Beyaz","Ten","Pudra","Gri","Lacivert","Bordo","Kırmızı","Pembe","Mavi"];
+
+  function cleanOption(value, max = 30) {
+    return String(value || "").replace(/[,;]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  function capFirst(s) {
+    return s ? s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1) : s;
+  }
+
+  function uniqueList(list) {
+    const out = [];
+    for (const item of list || []) {
+      const v = cleanOption(item);
+      if (v && !out.some(o => normalize(o) === normalize(v))) out.push(v);
+    }
+    return out;
+  }
+
+  function readOptions(key) {
+    try {
+      const list = JSON.parse(localStorage.getItem(key) || "null");
+      return Array.isArray(list) ? uniqueList(list.filter(x => typeof x === "string")) : null;
+    } catch (_) { return null; }
+  }
+
+  function writeOptions(key, list) {
+    localStorage.setItem(key, JSON.stringify(uniqueList(list)));
+  }
+
+  function productSizeList(p) {
+    return Array.isArray(p?.sizeList) ? p.sizeList.map(s => String(s || "").trim()).filter(Boolean) : [];
+  }
+
+  function productColorList(p) {
+    return Array.isArray(p?.colorList)
+      ? p.colorList.filter(c => c && String(c.name || "").trim()).map(c => ({name:String(c.name).trim(), photoId:c.photoId || null}))
+      : [];
+  }
+
+  function sizeOptions() {
+    let list = readOptions(SIZE_OPTIONS_KEY);
+    if (!list) {
+      list = uniqueList([...DEFAULT_SIZES, ...products.flatMap(productSizeList)]);
+      writeOptions(SIZE_OPTIONS_KEY, list);
+    }
+    return list;
+  }
+
+  function colorOptions() {
+    let list = readOptions(COLOR_OPTIONS_KEY);
+    if (!list) {
+      // İlk açılışta eski ürünlerde yazılı renkler de listeye alınır.
+      const old = products.flatMap(p => String(p.colors || "").split(/[,;\/]+/))
+        .map(s => capFirst(cleanOption(s, 24)))
+        .filter(s => s.length >= 2 && s.split(" ").length <= 2);
+      list = uniqueList([...DEFAULT_COLORS, ...products.flatMap(p => productColorList(p).map(c => c.name)), ...old]);
+      writeOptions(COLOR_OPTIONS_KEY, list);
+    }
+    return list;
+  }
+
+  function sizeModeLabel(mode) {
+    return mode === "single" ? "Tek beden" : "Karışık beden";
+  }
+
+  // Ekranda / PDF'te gösterilen beden yazısı.
+  function sizeText(p) {
+    const list = productSizeList(p);
+    if (!list.length) return p?.sizes || "";
+    return `${list.join(", ")} (${sizeModeLabel(p.sizeMode)})`;
+  }
+
+  function colorText(p) {
+    const list = productColorList(p);
+    return list.length ? list.map(c => c.name).join(", ") : (p?.colors || "");
+  }
+
+  // Kapak yoksa: ilk rengin fotoğrafı, o da yoksa ilk fotoğraf.
+  function ensureCoverIn(pool, colorList) {
+    if (!pool.length) return;
+    const covers = pool.filter(ph => ph.isCover);
+    if (covers.length === 1) return;
+    if (covers.length > 1) { pool.forEach(ph => ph.isCover = ph === covers[0]); return; }
+    const first = (colorList || []).map(c => pool.find(ph => ph.id === c.photoId)).find(Boolean) || pool[0];
+    first.isCover = true;
+  }
+
+  function createSizeEditor(containerId, onChange) {
+    const el = $(containerId);
+    const ed = {mode:"mixed", sizes:[], legacy:"", editing:false};
+    const isOn = v => ed.sizes.some(s => normalize(s) === normalize(v));
+
+    ed.ordered = () => {
+      const order = sizeOptions().map(normalize);
+      const rank = v => { const i = order.indexOf(normalize(v)); return i < 0 ? 999 : i; };
+      return [...ed.sizes].sort((a, b) => rank(a) - rank(b));
+    };
+    ed.load = (p = {}) => {
+      ed.mode = p.sizeMode === "single" ? "single" : "mixed";
+      ed.sizes = productSizeList(p);
+      ed.legacy = ed.sizes.length ? "" : String(p.sizes || "").trim();
+      ed.editing = false;
+      ed.render();
+    };
+    ed.value = () => {
+      const list = ed.ordered();
+      return {sizeMode:ed.mode, sizeList:list, sizes:list.length ? list.join(", ") : ed.legacy};
+    };
+    ed.render = () => {
+      const all = uniqueList([...sizeOptions(), ...ed.sizes]);
+      const single = ed.mode === "single";
+      el.innerHTML = `
+        <div class="seg" role="group" aria-label="Beden düzeni">
+          <button type="button" data-mode="mixed" class="${single ? "" : "on"}">Karışık beden (seri)</button>
+          <button type="button" data-mode="single" class="${single ? "on" : ""}">Tek beden</button>
+        </div>
+        <div class="opt-hint">${single
+          ? "Bir paketteki ürünlerin hepsi aynı beden. Birden fazla beden seçersen müşteri sepete eklerken bedeni seçer."
+          : "Her pakette seçili bedenlerin hepsi var. Müşteri beden seçmez, bedenler bilgi olarak görünür."}</div>
+        <div class="cat-chips">${all.map(v => `<button type="button" class="cat-chip ${isOn(v) ? "on" : ""} ${ed.editing ? "editing" : ""}" data-opt="${escapeHTML(v)}">${escapeHTML(v)}</button>`).join("")}</div>
+        <div class="cat-add">
+          <input type="text" maxlength="30" placeholder="Yeni beden (örn. 5XL)" aria-label="Yeni beden" data-new-opt>
+          <button type="button" data-add-opt>+ Beden Ekle</button>
+        </div>
+        <div class="opt-foot">
+          <span class="cat-hint">${ed.editing ? "Listeden kaldırmak için bedene dokunun." : ed.sizes.length ? `Seçili: ${escapeHTML(ed.ordered().join(", "))}` : "Henüz beden seçilmedi."}</span>
+          <button type="button" class="link-btn" data-edit-opts>${ed.editing ? "Bitti" : "Listeyi düzenle"}</button>
+        </div>
+        ${!ed.sizes.length && ed.legacy ? `<div class="legacy"><span>Eski kayıt: “${escapeHTML(ed.legacy)}”. Beden seçince bunun yerine geçer.</span><button type="button" data-clear-legacy>Sil</button></div>` : ""}`;
+    };
+
+    function addNew() {
+      const input = el.querySelector("[data-new-opt]");
+      const v = cleanOption(input.value);
+      if (!v) return toast("Beden adını yazın.");
+      const existing = sizeOptions().find(o => normalize(o) === normalize(v));
+      if (!existing) writeOptions(SIZE_OPTIONS_KEY, [...sizeOptions(), v]);
+      const value = existing || v;
+      if (!isOn(value)) ed.sizes.push(value);
+      ed.render();
+      onChange();
+      toast(`"${value}" bedeni eklendi ve seçildi.`);
+    }
+
+    el.addEventListener("click", e => {
+      const mode = e.target.closest("[data-mode]");
+      if (mode) { ed.mode = mode.dataset.mode; ed.render(); return onChange(); }
+      const chip = e.target.closest("[data-opt]");
+      if (chip) {
+        const v = chip.dataset.opt;
+        if (ed.editing) {
+          writeOptions(SIZE_OPTIONS_KEY, sizeOptions().filter(o => normalize(o) !== normalize(v)));
+          toast(isOn(v) ? `"${v}" listeden kaldırıldı (bu üründe seçili kaldı).` : `"${v}" listeden kaldırıldı.`);
+          return ed.render();
+        }
+        ed.sizes = isOn(v) ? ed.sizes.filter(s => normalize(s) !== normalize(v)) : [...ed.sizes, v];
+        ed.render();
+        return onChange();
+      }
+      if (e.target.closest("[data-add-opt]")) return addNew();
+      if (e.target.closest("[data-edit-opts]")) { ed.editing = !ed.editing; return ed.render(); }
+      if (e.target.closest("[data-clear-legacy]")) { ed.legacy = ""; ed.render(); return onChange(); }
+    });
+    el.addEventListener("keydown", e => {
+      if (e.target.matches("[data-new-opt]") && e.key === "Enter") { e.preventDefault(); addNew(); }
+    });
+    return ed;
+  }
+
+  // Renkler: her renk bir fotoğrafa bağlıdır. Fotoğraflar ürünün fotoğraf listesinde durur.
+  // cfg: pool() → fotoğraf dizisi, addPhoto(ph), dropPhoto(id), fixedId() → silinmeyecek foto (toplu ekleme),
+  //      autoLink → ilk eklenen renge sabit fotoğrafı bağla, onChange()
+  function createColorEditor(containerId, cfg) {
+    const el = $(containerId);
+    const ed = {colors:[], open:new Set(), legacy:"", editing:false};
+    const isOn = v => ed.colors.some(c => normalize(c.name) === normalize(v));
+    const photoById = id => (id && cfg.pool().find(ph => ph.id === id)) || null;
+    const linked = () => new Set(ed.colors.map(c => c.photoId).filter(Boolean));
+
+    ed.linkedIds = linked;
+    ed.load = (p = {}) => {
+      ed.colors = productColorList(p).map(c => ({name:c.name, photoId:photoById(c.photoId) ? c.photoId : null}));
+      ed.legacy = ed.colors.length ? "" : String(p.colors || "").trim();
+      ed.open = new Set();
+      ed.editing = false;
+      ed.render();
+    };
+    ed.value = () => ({
+      colorList: ed.colors.map(c => ({name:c.name, photoId:c.photoId})),
+      colors: ed.colors.length ? ed.colors.map(c => c.name).join(", ") : ed.legacy
+    });
+    ed.missing = () => ed.colors.filter(c => !photoById(c.photoId));
+
+    function rowHTML(c, i, free) {
+      const ph = photoById(c.photoId);
+      const open = !ph || ed.open.has(i);
+      return `<div class="color-row ${ph ? "" : "missing"}">
+        <div class="cr-main">
+          <button type="button" class="cr-thumb ${ph?.isCover ? "cover" : ""}" ${ph ? `data-cover="${escapeHTML(ph.id)}"` : `data-change="${i}"`} aria-label="${escapeHTML(c.name)} fotoğrafı">${ph ? `<img src="${photoURL(ph)}" alt="">` : "📷"}</button>
+          <div class="cr-name">${escapeHTML(c.name)}<small>${!ph ? "Fotoğraf zorunlu" : ph.isCover ? "Kapak fotoğrafı" : "Kapak için fotoğrafa dokun"}</small></div>
+          ${ph ? `<button type="button" class="cr-btn" data-change="${i}">${open ? "Kapat" : "Değiştir"}</button>` : ""}
+          <button type="button" class="cr-del" data-remove-color="${i}" aria-label="${escapeHTML(c.name)} rengini kaldır">×</button>
+        </div>
+        ${open ? `<div class="cr-pick">
+          <div class="cr-pick-title">${free.length ? "Bu ürünün fotoğraflarından seçin veya yeni ekleyin" : "Bu rengin fotoğrafını ekleyin"}</div>
+          <div class="cr-pick-list">
+            ${free.map(f => `<button type="button" data-use="${i}" data-photo="${escapeHTML(f.id)}" aria-label="Bu fotoğrafı seç"><img src="${photoURL(f)}" alt=""></button>`).join("")}
+            <label class="cr-new">📷<br>Yeni<br>fotoğraf<input type="file" accept="image/*" data-new-photo="${i}"></label>
+          </div>
+        </div>` : ""}
+      </div>`;
+    }
+
+    ed.render = () => {
+      const all = uniqueList([...colorOptions(), ...ed.colors.map(c => c.name)]);
+      const used = linked();
+      const free = cfg.pool().filter(ph => !used.has(ph.id));
+      el.innerHTML = `
+        <div class="cat-chips">${all.map(v => `<button type="button" class="cat-chip ${isOn(v) ? "on" : ""} ${ed.editing ? "editing" : ""}" data-opt="${escapeHTML(v)}">${escapeHTML(v)}</button>`).join("")}</div>
+        <div class="cat-add">
+          <input type="text" maxlength="30" placeholder="Yeni renk adı" aria-label="Yeni renk" data-new-opt>
+          <button type="button" data-add-opt>+ Renk Ekle</button>
+        </div>
+        <div class="opt-foot">
+          <span class="cat-hint">${ed.editing ? "Listeden kaldırmak için renge dokunun." : ed.colors.length ? `Seçili: ${escapeHTML(ed.colors.map(c => c.name).join(", "))}` : "Henüz renk seçilmedi."}</span>
+          <button type="button" class="link-btn" data-edit-opts>${ed.editing ? "Bitti" : "Listeyi düzenle"}</button>
+        </div>
+        ${ed.colors.length ? `<div class="color-rows">${ed.colors.map((c, i) => rowHTML(c, i, free)).join("")}</div>` : ""}
+        ${!ed.colors.length && ed.legacy ? `<div class="legacy"><span>Eski kayıt: “${escapeHTML(ed.legacy)}”. Renk seçince bunun yerine geçer.</span><button type="button" data-clear-legacy>Sil</button></div>` : ""}`;
+    };
+
+    function changed() {
+      ensureCoverIn(cfg.pool(), ed.colors);
+      ed.render();
+      cfg.onChange();
+    }
+
+    // Bu düzenlemede yeni eklenmiş ve artık hiçbir renge bağlı olmayan fotoğraf silinir.
+    function dropIfFresh(id) {
+      if (!id || id === cfg.fixedId?.() || linked().has(id)) return;
+      if (photoById(id)?._fresh) cfg.dropPhoto(id);
+    }
+
+    function addColor(name) {
+      ed.colors.push({name, photoId:null});
+      const fixed = cfg.fixedId?.();
+      if (cfg.autoLink && fixed && photoById(fixed) && !linked().has(fixed)) ed.colors[ed.colors.length - 1].photoId = fixed;
+      changed();
+    }
+
+    function removeColor(i) {
+      const c = ed.colors[i];
+      if (!c) return;
+      ed.colors.splice(i, 1);
+      ed.open = new Set();
+      dropIfFresh(c.photoId);
+      changed();
+    }
+
+    function linkPhoto(i, id) {
+      const c = ed.colors[i];
+      if (!c) return;
+      const prev = c.photoId;
+      c.photoId = id;
+      if (prev && prev !== id) dropIfFresh(prev);
+      ed.open.delete(i);
+      changed();
+    }
+
+    function addNew() {
+      const input = el.querySelector("[data-new-opt]");
+      const v = capFirst(cleanOption(input.value));
+      if (!v) return toast("Renk adını yazın.");
+      const existing = colorOptions().find(o => normalize(o) === normalize(v));
+      if (!existing) writeOptions(COLOR_OPTIONS_KEY, [...colorOptions(), v]);
+      const value = existing || v;
+      if (isOn(value)) { ed.render(); return toast(`"${value}" zaten seçili.`); }
+      addColor(value);
+      toast(`"${value}" eklendi. Şimdi fotoğrafını ekleyin.`);
+    }
+
+    el.addEventListener("click", e => {
+      const chip = e.target.closest("[data-opt]");
+      if (chip) {
+        const v = chip.dataset.opt;
+        if (ed.editing) {
+          writeOptions(COLOR_OPTIONS_KEY, colorOptions().filter(o => normalize(o) !== normalize(v)));
+          toast(isOn(v) ? `"${v}" listeden kaldırıldı (bu üründe seçili kaldı).` : `"${v}" listeden kaldırıldı.`);
+          return ed.render();
+        }
+        if (isOn(v)) return removeColor(ed.colors.findIndex(c => normalize(c.name) === normalize(v)));
+        return addColor(v);
+      }
+      const cover = e.target.closest("[data-cover]");
+      if (cover) {
+        cfg.pool().forEach(ph => ph.isCover = ph.id === cover.dataset.cover);
+        return changed();
+      }
+      const change = e.target.closest("[data-change]");
+      if (change) {
+        const i = Number(change.dataset.change);
+        if (ed.open.has(i)) ed.open.delete(i); else ed.open.add(i);
+        return ed.render();
+      }
+      const del = e.target.closest("[data-remove-color]");
+      if (del) return removeColor(Number(del.dataset.removeColor));
+      const use = e.target.closest("[data-use]");
+      if (use) return linkPhoto(Number(use.dataset.use), use.dataset.photo);
+      if (e.target.closest("[data-add-opt]")) return addNew();
+      if (e.target.closest("[data-edit-opts]")) { ed.editing = !ed.editing; return ed.render(); }
+      if (e.target.closest("[data-clear-legacy]")) { ed.legacy = ""; ed.render(); return cfg.onChange(); }
+    });
+    el.addEventListener("keydown", e => {
+      if (e.target.matches("[data-new-opt]") && e.key === "Enter") { e.preventDefault(); addNew(); }
+    });
+    el.addEventListener("change", async e => {
+      const input = e.target.closest("[data-new-photo]");
+      if (!input?.files?.[0]) return;
+      const i = Number(input.dataset.newPhoto);
+      const file = input.files[0];
+      toast("Fotoğraf hazırlanıyor…");
+      try {
+        const blob = await compressImage(file);
+        const ph = {id:uid(), blob, name:(file.name || "renk").replace(/\.[^.]+$/, "") + ".jpg", type:"image/jpeg", isCover:false, createdAt:Date.now(), _fresh:true};
+        cfg.addPhoto(ph);
+        linkPhoto(i, ph.id);
+      } catch (err) {
+        console.error(err);
+        toast("Fotoğraf işlenemedi.");
+      }
+    });
+    return ed;
   }
 
   // Paket adedi elle değiştirilmediyse kategoriye göre otomatik doldurulur.
@@ -938,6 +1308,25 @@
       saveCurrentBulkDraft().catch(console.error);
     });
   }
+
+  const formSizeEditor = createSizeEditor("sizePicker", () => {});
+  const formColorEditor = createColorEditor("colorPicker", {
+    pool: () => formPhotos,
+    addPhoto: ph => formPhotos.push(ph),
+    dropPhoto: id => { formPhotos = formPhotos.filter(ph => ph.id !== id); },
+    fixedId: () => null,
+    autoLink: false,
+    onChange: () => renderPhotoPreview()
+  });
+  const bulkSizeEditor = createSizeEditor("bulkSizePicker", () => saveCurrentBulkDraft().catch(console.error));
+  const bulkColorEditor = createColorEditor("bulkColorPicker", {
+    pool: () => bulkPhotos,
+    addPhoto: ph => bulkPhotos.push(ph),
+    dropPhoto: id => { bulkPhotos = bulkPhotos.filter(ph => ph.id !== id); },
+    fixedId: () => bulkItems[bulkIndex]?.id || null,
+    autoLink: true,
+    onChange: () => saveCurrentBulkDraft().catch(console.error)
+  });
 
   function refreshCategoryControls() {
     const values = categoryValues();
@@ -1071,16 +1460,19 @@
     formCategories = [];
     renderFormCategories();
     setPackValue("packSize", "", false);
+    formSizeEditor.load({});
+    formColorEditor.load({});
     renderPhotoPreview();
     $("formTitle").textContent = "Yeni Model";
   }
 
+  // Ek fotoğraflar = hiçbir renge bağlı olmayan fotoğraflar.
   function renderPhotoPreview() {
-    const el = $("photoPreview");
-    el.innerHTML = formPhotos.map((photo,index) => `
-      <div class="thumb ${photo.isCover ? "cover" : ""}" data-index="${index}">
+    const used = formColorEditor.linkedIds();
+    $("photoPreview").innerHTML = formPhotos.filter(ph => !used.has(ph.id)).map(photo => `
+      <div class="thumb ${photo.isCover ? "cover" : ""}" data-photo-id="${escapeHTML(photo.id)}">
         <img src="${photoURL(photo)}" alt="">
-        <button type="button" data-remove="${index}">×</button>
+        <button type="button" data-remove-photo="${escapeHTML(photo.id)}">×</button>
       </div>
     `).join("");
   }
@@ -1106,6 +1498,7 @@
       }
     }
     renderPhotoPreview();
+    formColorEditor.render();
     $("cameraInput").value = "";
     $("galleryInput").value = "";
   }
@@ -1123,16 +1516,20 @@
   }
 
   function bulkDraftFromForm() {
+    const queueId = bulkItems[bulkIndex]?.id || null;
+    const cats = bulkCategories.slice(0, 1);
     return {
       code: $("bulkCode").value.trim(),
-      categories: [...bulkCategories],
-      category: bulkCategories.join(", "),
+      categories: cats,
+      category: cats.join(", "),
       price: $("bulkPrice").value,
       packSize: $("bulkPackSize").value,
       packAuto: $("bulkPackSize").dataset.auto !== "0",
       name: $("bulkName").value.trim(),
-      colors: $("bulkColors").value.trim(),
-      sizes: $("bulkSizes").value.trim(),
+      ...bulkSizeEditor.value(),
+      ...bulkColorEditor.value(),
+      extraPhotos: bulkPhotos.filter(ph => ph.id !== queueId),
+      coverId: (bulkPhotos.find(ph => ph.isCover) || {}).id || queueId,
       tags: $("bulkTags").value.trim(),
       note: $("bulkNote").value.trim(),
       lastArrival: $("bulkArrivalDate").value || todayISO()
@@ -1172,8 +1569,12 @@
     if (validPack(draft.packSize)) setPackValue("bulkPackSize", draft.packSize, draft.packAuto === false);
     else { $("bulkPackSize").dataset.auto = "1"; autoFillPack("bulkPackSize", bulkCategories); }
     $("bulkName").value = draft.name || "";
-    $("bulkColors").value = draft.colors || "";
-    $("bulkSizes").value = draft.sizes || "";
+    const queuePhoto = {id:item.id, blob:item.blob, name:(item.name || "fotoğraf").replace(/\.[^.]+$/, "") + ".jpg", type:"image/jpeg", createdAt:item.createdAt || Date.now()};
+    const coverId = draft.coverId || item.id;
+    bulkPhotos = [queuePhoto, ...(draft.extraPhotos || [])].map(ph => ({...ph, isCover: ph.id === coverId}));
+    ensureCoverIn(bulkPhotos, draft.colorList);
+    bulkSizeEditor.load(draft);
+    bulkColorEditor.load(draft);
     $("bulkTags").value = draft.tags || "";
     $("bulkNote").value = draft.note || "";
     $("bulkArrivalDate").value = draft.lastArrival || todayISO();
@@ -1235,15 +1636,14 @@
       toast(`${draft.code} kodlu ürün zaten kayıtlı.`);
       return;
     }
+    const missingColor = bulkColorEditor.missing()[0];
+    if (missingColor) {
+      $("bulkColorPicker").scrollIntoView({block:"center", behavior:"smooth"});
+      return toast(`"${missingColor.name}" rengi için fotoğraf ekleyin.`);
+    }
     const now = Date.now();
-    const photo = {
-      id:uid(),
-      blob:item.blob,
-      name:(item.name || "fotoğraf").replace(/\.[^.]+$/,"") + ".jpg",
-      type:"image/jpeg",
-      isCover:true,
-      createdAt:now
-    };
+    ensureCoverIn(bulkPhotos, draft.colorList);
+    const photos = bulkPhotos.map(({_fresh, ...ph}) => ({...ph, createdAt:ph.createdAt || now}));
     const product = withCategories({
       id:uid(),
       code:draft.code,
@@ -1251,16 +1651,19 @@
       packSize:bulkPack,
       name:draft.name,
       colors:draft.colors,
+      colorList:draft.colorList,
       sizes:draft.sizes,
+      sizeList:draft.sizeList,
+      sizeMode:draft.sizeMode,
       tags:draft.tags,
       note:draft.note,
       status:"active",
       firstArrival:draft.lastArrival,
       lastArrival:draft.lastArrival,
-      photos:[photo],
+      photos,
       createdAt:now,
       updatedAt:now
-    }, draft.categories);
+    }, draft.categories.slice(0, 1));
     try {
       await putProduct(product);
       await deleteBulkItem(item.id);
@@ -1295,12 +1698,12 @@
     $("price").value = p.price ?? "";
     setPackValue("packSize", p.packSize, !!validPack(p.packSize));
     $("name").value = p.name || "";
-    $("colors").value = p.colors || "";
-    $("sizes").value = p.sizes || "";
     $("tags").value = p.tags || "";
     $("note").value = p.note || "";
     $("arrivalDate").value = p.lastArrival || todayISO();
     formPhotos = (p.photos || []).map(ph => ({...ph}));
+    formSizeEditor.load(p);
+    formColorEditor.load(p);
     $("formTitle").textContent = "Modeli Düzenle";
     renderPhotoPreview();
     $("detailDialog").close();
@@ -1323,8 +1726,14 @@
       }
       return;
     }
+    const missingColor = formColorEditor.missing()[0];
+    if (missingColor) {
+      $("colorPicker").scrollIntoView({block:"center", behavior:"smooth"});
+      toast(`"${missingColor.name}" rengi için fotoğraf ekleyin.`);
+      return;
+    }
     if (!formPhotos.length) {
-      toast("En az bir ürün fotoğrafı ekleyin.");
+      toast("En az bir fotoğraf ekleyin (renk fotoğrafı veya ek fotoğraf).");
       return;
     }
     const packSize = validPack($("packSize").value);
@@ -1337,23 +1746,29 @@
     const existing = products.find(p => p.id === id);
     const now = Date.now();
     const lastArrival = $("arrivalDate").value;
+    const sizeValue = formSizeEditor.value();
+    const colorValue = formColorEditor.value();
+    ensureCoverIn(formPhotos, colorValue.colorList);
     const product = withCategories({
       id: id || uid(),
       code,
       price: $("price").value === "" ? null : Number($("price").value),
       packSize,
       name: $("name").value.trim(),
-      colors: $("colors").value.trim(),
-      sizes: $("sizes").value.trim(),
+      colors: colorValue.colors,
+      colorList: colorValue.colorList,
+      sizes: sizeValue.sizes,
+      sizeList: sizeValue.sizeList,
+      sizeMode: sizeValue.sizeMode,
       tags: $("tags").value.trim(),
       note: $("note").value.trim(),
       status: existing?.status || "active",
       firstArrival: existing?.firstArrival || lastArrival,
       lastArrival,
-      photos: formPhotos.map((p,i) => ({...p, isCover: p.isCover || (i === 0 && !formPhotos.some(x=>x.isCover))})),
+      photos: formPhotos.map(({_fresh, ...ph}) => ph),
       createdAt: existing?.createdAt || now,
       updatedAt: now
-    }, formCategories);
+    }, formCategories.slice(0, 1));
 
     await putProduct(product);
     $("productDialog").close();
@@ -1386,8 +1801,12 @@
     if (!p) return;
     currentDetailId = id;
     const cover = coverPhoto(p);
+    const colorPhotos = productColorList(p)
+      .map(c => ({c, ph:(p.photos || []).find(x => x.id === c.photoId)}))
+      .filter(x => x.ph?.blob);
     $("detailBody").innerHTML = `
       <div class="detail-cover">${cover ? `<img src="${photoURL(cover)}" alt="${escapeHTML(p.code)}">` : ""}</div>
+      ${colorPhotos.length ? `<div class="color-strip">${colorPhotos.map(({c, ph}) => `<figure><img src="${photoURL(ph)}" alt=""><figcaption>${escapeHTML(c.name)}</figcaption></figure>`).join("")}</div>` : ""}
       <div style="font-size:24px;font-weight:900">${escapeHTML(p.code)}</div>
       <div style="color:var(--muted);margin:3px 0 13px">${escapeHTML(p.name || "Açıklama eklenmedi")}</div>
       <div class="detail-grid">
@@ -1398,8 +1817,8 @@
         <div class="info"><small>Fotoğraf</small><strong>${p.photos?.length || 0} adet</strong></div>
         <div class="info"><small>İlk geliş</small><strong>${formatDate(p.firstArrival)}</strong></div>
         <div class="info"><small>Son geliş</small><strong>${formatDate(p.lastArrival)}</strong></div>
-        <div class="info"><small>Renkler</small><strong>${escapeHTML(p.colors || "—")}</strong></div>
-        <div class="info"><small>Bedenler</small><strong>${escapeHTML(p.sizes || "—")}</strong></div>
+        <div class="info"><small>Renkler</small><strong>${escapeHTML(colorText(p) || "—")}</strong></div>
+        <div class="info"><small>Bedenler</small><strong>${escapeHTML(sizeText(p) || "—")}</strong></div>
       </div>
       ${p.tags ? `<div class="info" style="margin-top:10px"><small>Etiketler</small><strong>${escapeHTML(p.tags)}</strong></div>` : ""}
       ${p.note ? `<div class="info" style="margin-top:10px"><small>Özel not</small><strong>${escapeHTML(p.note)}</strong></div>` : ""}
@@ -1536,14 +1955,14 @@
     drawField("ÜRÜN KODU", p.code, 12, 120, 42);
     if (showPrices) {
       drawField("FİYAT", formatPrice(p.price), 138, 78, 32, "#16845b");
-      drawField("RENKLER", p.colors, 230, 145, 24);
-      drawField("BEDENLER", p.sizes, 390, 110, 24);
+      drawField("RENKLER", colorText(p), 230, 145, 24);
+      drawField("BEDENLER", sizeText(p), 390, 110, 24);
       drawField("ETİKET", p.tags, 515, 105, 24);
       if (p.category) drawField("KATEGORİ", p.category, 635, 75, 23, "#6d5dfc");
     } else {
       // Hide the price *and* its label; move the other fields upward.
-      drawField("RENKLER", p.colors, 150, 145, 24);
-      drawField("BEDENLER", p.sizes, 310, 110, 24);
+      drawField("RENKLER", colorText(p), 150, 145, 24);
+      drawField("BEDENLER", sizeText(p), 310, 110, 24);
       drawField("ETİKET", p.tags, 435, 105, 24);
       if (p.category) drawField("KATEGORİ", p.category, 555, 145, 23, "#6d5dfc");
     }
@@ -1927,6 +2346,7 @@
       app: "Model Fotoğraf Arşivi",
       version: 3,
       exportedAt: new Date().toISOString(),
+      settings: {customCategories:customCategories(), sizeOptions:sizeOptions(), colorOptions:colorOptions()},
       products: exportProducts
     };
     const blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
@@ -1943,6 +2363,10 @@
       clearPhotoURLCache();
       for (const p of data.products) await putProduct(await deserializeProduct(p));
       products = await getAllProducts();
+      const st = data.settings || {};
+      if (Array.isArray(st.customCategories)) localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(uniqueList([...customCategories(), ...st.customCategories])));
+      if (Array.isArray(st.sizeOptions)) writeOptions(SIZE_OPTIONS_KEY, [...sizeOptions(), ...st.sizeOptions]);
+      if (Array.isArray(st.colorOptions)) writeOptions(COLOR_OPTIONS_KEY, [...colorOptions(), ...st.colorOptions]);
       await migrateProducts();
       await refresh();
       scheduleAutoBackup("import");
@@ -2404,9 +2828,15 @@
     return `img/${safePathPart(photo.id)}.jpg`;
   }
 
+  // Kapak önce, sonra renk sırasıyla renk fotoğrafları, sonra ek fotoğraflar.
   function orderedPhotos(p) {
-    const cover = coverPhoto(p);
-    return [cover, ...(p.photos || []).filter(ph => ph !== cover)].filter(ph => ph?.blob).slice(0, CATALOG_MAX_PHOTOS);
+    const all = (p.photos || []).filter(ph => ph?.blob);
+    const ordered = [];
+    const push = ph => { if (ph?.blob && !ordered.includes(ph)) ordered.push(ph); };
+    push(coverPhoto(p));
+    productColorList(p).forEach(c => push(all.find(ph => ph.id === c.photoId)));
+    all.forEach(push);
+    return ordered.slice(0, CATALOG_MAX_PHOTOS);
   }
 
   function catalogCheck() {
@@ -2513,13 +2943,15 @@
       const newPhotos = [];
       for (const p of ok) {
         const paths = [];
+        const pathById = new Map();
         for (const ph of orderedPhotos(p)) {
           const path = catalogPhotoPath(ph);
           paths.push(path);
+          pathById.set(ph.id, path);
           if (remote.has(path)) entries.set(path, remote.get(path));
           else if (!newPhotos.some(x => x.path === path)) newPhotos.push({path, ph});
         }
-        items.push({p, paths});
+        items.push({p, paths, pathById});
       }
       for (let i = 0; i < newPhotos.length; i++) {
         status(`Yeni fotoğraflar yükleniyor: ${i + 1} / ${newPhotos.length}`);
@@ -2529,13 +2961,16 @@
       }
 
       // 2) Katalog verisi (notlar ve arşiv yok).
-      const data = items.map(({p, paths}) => ({
+      const data = items.map(({p, paths, pathById}) => ({
         id:p.id,
         code:p.code,
         cats:productCategories(p),
         name:p.name || "",
-        colors:p.colors || "",
-        sizes:p.sizes || "",
+        colors:colorText(p),
+        colorList:productColorList(p).map(c => ({name:c.name, photo:pathById.get(c.photoId) || ""})),
+        sizes:productSizeList(p).length ? productSizeList(p).join(", ") : (p.sizes || ""),
+        sizeList:productSizeList(p),
+        sizeMode:p.sizeMode === "single" ? "single" : "mixed",
         tags:p.tags || "",
         price:Number(p.price),
         pack:validPack(p.packSize),
@@ -2628,12 +3063,6 @@
     updatePackTotal();
   }));
   $("price").addEventListener("input", updatePackTotal);
-  document.querySelectorAll(".pack-quick").forEach(box => box.addEventListener("click", e => {
-    const btn = e.target.closest("[data-pack]");
-    if (!btn) return;
-    setPackValue(box.dataset.packFor, btn.dataset.pack, true);
-    if (box.dataset.packFor === "bulkPackSize") saveCurrentBulkDraft().catch(console.error);
-  }));
 
   grid.addEventListener("click", async e => {
     const card = e.target.closest(".card");
@@ -2651,19 +3080,19 @@
   });
 
   $("photoPreview").addEventListener("click", e => {
-    const remove = e.target.dataset.remove;
-    const thumb = e.target.closest(".thumb");
-    if (remove !== undefined) {
-      const wasCover = formPhotos[Number(remove)]?.isCover;
-      formPhotos.splice(Number(remove),1);
-      if (wasCover && formPhotos[0]) formPhotos[0].isCover = true;
+    const remove = e.target.closest("[data-remove-photo]");
+    if (remove) {
+      formPhotos = formPhotos.filter(ph => ph.id !== remove.dataset.removePhoto);
+      ensureCoverIn(formPhotos, formColorEditor.value().colorList);
       renderPhotoPreview();
+      formColorEditor.render();
       return;
     }
+    const thumb = e.target.closest("[data-photo-id]");
     if (thumb) {
-      const index = Number(thumb.dataset.index);
-      formPhotos.forEach((p,i) => p.isCover = i === index);
+      formPhotos.forEach(ph => ph.isCover = ph.id === thumb.dataset.photoId);
       renderPhotoPreview();
+      formColorEditor.render();
     }
   });
 
@@ -2674,7 +3103,7 @@
   $("bulkPrev").addEventListener("click", () => moveBulk(-1));
   $("bulkRemove").addEventListener("click", removeCurrentBulk);
   $("bulkSaveNext").addEventListener("click", saveBulkProductAndNext);
-  ["bulkCode","bulkPrice","bulkPackSize","bulkName","bulkColors","bulkSizes","bulkTags","bulkNote","bulkArrivalDate"].forEach(id => {
+  ["bulkCode","bulkPrice","bulkPackSize","bulkName","bulkTags","bulkNote","bulkArrivalDate"].forEach(id => {
     $(id).addEventListener("change", () => saveCurrentBulkDraft().catch(console.error));
   });
 

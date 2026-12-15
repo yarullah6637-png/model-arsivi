@@ -19,7 +19,8 @@
     .hero h1{margin:6px 0 8px;font-size:30px;letter-spacing:-.02em}
     .hero p{margin:0;font-size:15px;color:var(--muted);line-height:1.5;max-width:560px}
     .hero .meta{margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
-    .tools{position:sticky;top:0;z-index:5;background:rgba(246,245,251,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 0;padding:12px 16px 10px;border-bottom:1px solid transparent}
+    .tools{position:sticky;top:0;z-index:5;background:rgba(246,245,251,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);margin:10px -16px 0;padding:12px 16px 10px;border-bottom:1px solid transparent;transition:transform .25s ease}
+    .tools.hide{transform:translateY(calc(-100% - 4px))}
     .tools.stuck{border-bottom-color:var(--line)}
     .tool-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
     .tool-row #search{grid-column:1/-1}
@@ -32,11 +33,12 @@
     .view-toggle{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px}
     .view-toggle button{border:0;background:transparent;border-radius:11px;width:40px;height:40px;font-size:17px;color:var(--muted)}
     .view-toggle button.on{background:var(--soft);color:var(--primary)}
-    #cat{display:none}
-    .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
-    .chips::-webkit-scrollbar{display:none}
-    .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;white-space:nowrap}
+    .chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 2px}
+    .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;white-space:nowrap}
+    .chip .n{margin-left:5px;font-size:12px;font-weight:600;color:var(--muted)}
     .chip.on{background:var(--text);border-color:var(--text);color:#fff}
+    .chip.on .n{color:rgba(255,255,255,.7)}
+    .chip.on:not([data-cat=""]):before{content:"✓ "}
     .count{color:var(--muted);font-size:13px;margin:14px 2px 4px}
     .cat-title{font-size:22px;font-weight:800;margin:30px 2px 14px;display:flex;align-items:baseline;gap:10px;letter-spacing:-.01em}
     .cat-title span{font-size:14px;color:var(--muted);font-weight:600}
@@ -50,7 +52,9 @@
     .slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .slides::-webkit-scrollbar{display:none}
     .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;border:0;padding:0;background:transparent;display:block}
+    .slide{position:relative}
     .slide img{width:100%;height:100%;object-fit:cover;display:block}
+    .clabel{position:absolute;left:12px;bottom:30px;background:rgba(255,255,255,.93);color:var(--text);font-size:13px;font-weight:800;border-radius:999px;padding:6px 11px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
     .dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;pointer-events:none}
     .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.25)}
     .dots i.on{background:#fff;width:18px;border-radius:4px}
@@ -62,6 +66,10 @@
     .cat{font-size:12px;font-weight:700;color:var(--primary);background:var(--soft);border-radius:999px;padding:5px 10px;white-space:nowrap}
     .desc{font-size:15px;color:var(--text);line-height:1.4}
     .line{font-size:14px;color:var(--muted);line-height:1.45}
+    .colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+    .colors .lbl{font-size:14px;color:var(--muted)}
+    .cchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--text)}
+    button.cchip:active{background:var(--soft)}
     .pricebox{margin-top:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
     .pack-price{font-size:22px;font-weight:800;color:var(--success);line-height:1.1}
     .pack-price small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px}
@@ -69,6 +77,11 @@
     .price b{color:var(--text)}
     .act{margin-top:12px}
     .add{width:100%;border:0;background:var(--primary);color:#fff;border-radius:14px;height:50px;font-weight:800;font-size:16px}
+    .add.alt{background:var(--soft);color:var(--primary);height:auto;min-height:50px;padding:8px 12px;font-size:14px;line-height:1.35}
+    .add.alt small{display:block;font-size:12px;font-weight:700;opacity:.8}
+    .only-sm{display:none}
+    body.compact .only-sm{display:inline}
+    body.compact .only-lg{display:none}
     .stepper{display:grid;grid-template-columns:54px 1fr 54px;align-items:center;background:var(--soft);border-radius:14px;overflow:hidden;height:50px}
     .stepper button{border:0;background:transparent;color:var(--primary);font-size:26px;font-weight:700;height:50px}
     .stepper span{text-align:center;font-size:14px;font-weight:800;color:var(--primary);line-height:1.25}
@@ -85,6 +98,10 @@
     body.compact .stepper span{font-size:12px}
     body.compact .new{font-size:10px;padding:5px 8px;left:8px;top:8px}
     body.compact .zoom{display:none}
+    body.compact .clabel{font-size:11px;padding:4px 8px;left:8px;bottom:22px}
+    body.compact .colors .lbl{font-size:12px}
+    body.compact .cchip{font-size:11px;padding:3px 7px}
+    body.compact .add.alt{height:auto;min-height:44px;font-size:13px;padding:6px 8px}
     .empty{background:#fff;border:1px dashed #d4d0df;border-radius:18px;padding:34px 18px;text-align:center;color:var(--muted)}
     .cartbar{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(720px,calc(100% - 24px));background:#262330;color:#fff;border-radius:20px;padding:12px 12px 12px 18px;display:none;align-items:center;gap:10px;box-shadow:0 16px 38px rgba(0,0,0,.28)}
     .cartbar.show{display:flex}
@@ -111,7 +128,17 @@
     .send{width:100%;margin-top:14px;border:0;background:#25d366;color:#fff;border-radius:14px;padding:15px;font-weight:900;font-size:15px}
     .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;text-align:center}
     .clear{border:0;background:none;color:var(--danger);font-weight:800;font-size:12px;margin-top:6px}
-    .viewer img{width:100%;display:block;border-radius:16px;background:#eceaf3;margin-bottom:12px}
+    .viewer figure{margin:0 0 12px}
+    .viewer img{width:100%;display:block;border-radius:16px;background:#eceaf3}
+    .viewer figcaption{font-size:14px;font-weight:800;margin-top:6px}
+    .srow{display:grid;grid-template-columns:1fr 160px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+    .srow .sz{font-size:18px;font-weight:800}
+    .srow .sz small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+    .srow .stepper{height:46px;grid-template-columns:40px 1fr 40px}
+    .srow .stepper button{height:46px;font-size:22px}
+    .srow .stepper span{font-size:12px}
+    .srow.has .sz{color:var(--primary)}
+    .done{width:100%;margin-top:6px;border:0;background:var(--primary);color:#fff;border-radius:14px;padding:15px;font-weight:900;font-size:15px}
     .viewer .line{font-size:15px}
     .status{padding:40px 10px;text-align:center;color:var(--muted)}
   </style>
@@ -140,7 +167,6 @@
           <button type="button" data-viewmode="compact" aria-label="Küçük fotoğraflar">▦</button>
         </div>
       </div>
-      <select id="cat" aria-label="Kategori"><option value="">Tüm kategoriler</option></select>
       <div class="chips" id="chips"></div>
     </div>
 
@@ -168,6 +194,16 @@
     </div>
   </dialog>
 
+  <dialog id="sizeDialog">
+    <div class="mhead"><h3 id="sizeTitle"></h3><button class="close" data-close>×</button></div>
+    <div class="mbody">
+      <div class="line" id="sizeInfo"></div>
+      <div id="sizeRows"></div>
+      <div class="totals" id="sizeTotals"></div>
+      <button class="done" data-close>Tamam</button>
+    </div>
+  </dialog>
+
   <dialog id="viewDialog">
     <div class="mhead"><h3 id="viewTitle"></h3><button class="close" data-close>×</button></div>
     <div class="mbody viewer" id="viewBody"></div>
@@ -179,8 +215,11 @@
   const CART_KEY = "unrealKatalogSepet";
   const NAME_KEY = "unrealKatalogMusteri";
   const NEW_DAYS = 7;
+  const KEY_SEP = "::";
   const $ = id => document.getElementById(id);
-  let data = null, products = [], cart = {}, search = "", catFilter = "", sortMode = "category";
+  let data = null, products = [], cart = {}, search = "", sortMode = "category";
+  const catSel = new Set();      // seçili kategoriler (küçük harf); boşsa "Tümü"
+  let sizeProduct = null;        // beden penceresi açık olan ürün
 
   const norm = s => String(s || "").toLocaleLowerCase("tr-TR").trim();
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
@@ -196,6 +235,18 @@
     return `${v}'${suf}`;
   }
 
+  const catsOf = p => (p.cats && p.cats.length) ? p.cats : ["Diğer"];
+  const mainCat = p => catsOf(p)[0];
+  const sizesOf = p => Array.isArray(p.sizeList) ? p.sizeList.filter(Boolean) : [];
+  const colorsOf = p => Array.isArray(p.colorList) ? p.colorList.filter(c => c && c.name) : [];
+  // Tek beden paket + birden fazla beden: müşteri bedeni seçer.
+  const needsSize = p => p.sizeMode === "single" && sizesOf(p).length > 1;
+  const keyOf = (id, size) => size ? id + KEY_SEP + size : id;
+  function parseKey(key) {
+    const i = key.indexOf(KEY_SEP);
+    return i < 0 ? {id:key, size:""} : {id:key.slice(0, i), size:key.slice(i + KEY_SEP.length)};
+  }
+  const productQty = id => Object.entries(cart).reduce((s, [k, q]) => s + (parseKey(k).id === id ? q : 0), 0);
 
   function isNew(p) {
     if (!p.arrival) return false;
@@ -205,7 +256,13 @@
 
   function loadCart() {
     try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}") || {}; } catch (_) { cart = {}; }
-    for (const id of Object.keys(cart)) if (!products.some(p => p.id === id) || !(cart[id] > 0)) delete cart[id];
+    for (const key of Object.keys(cart)) {
+      const {id, size} = parseKey(key);
+      const p = products.find(x => x.id === id);
+      const ok = p && cart[key] > 0 && (needsSize(p) ? sizesOf(p).includes(size) : !size);
+      if (!ok) delete cart[key];
+    }
+    saveCart();
     $("custName").value = (() => { try { return localStorage.getItem(NAME_KEY) || ""; } catch (_) { return ""; } })();
   }
   function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (_) {} }
@@ -215,14 +272,13 @@
     const i = categoryOrder().findIndex(c => norm(c) === norm(name));
     return i >= 0 ? i : 500;
   }
-  const mainCat = p => p.cats[0] || "Diğer";
 
   function visible() {
     let list = products;
-    if (catFilter) list = list.filter(p => p.cats.some(c => norm(c) === norm(catFilter)));
+    if (catSel.size) list = list.filter(p => catsOf(p).some(c => catSel.has(norm(c))));
     if (search) {
       const q = norm(search);
-      list = list.filter(p => norm([p.code, p.cats.join(" "), p.name, p.colors, p.sizes, p.tags].join(" ")).includes(q));
+      list = list.filter(p => norm([p.code, catsOf(p).join(" "), p.name, p.colors, p.sizes, p.tags].join(" ")).includes(q));
     }
     const byCode = (a,b) => String(a.code).localeCompare(String(b.code), "tr", {numeric:true});
     list = [...list];
@@ -234,29 +290,54 @@
     return list;
   }
 
+  function sizeText(p) {
+    const list = sizesOf(p);
+    if (!list.length) return p.sizes ? `Beden: ${p.sizes}` : "";
+    if (p.sizeMode === "single") return list.length > 1 ? `Her paket tek beden: ${list.join(", ")}` : `Beden: ${list[0]}`;
+    return `Karışık beden paket: ${list.join(", ")}`;
+  }
+
+  function colorsHTML(p) {
+    const list = colorsOf(p);
+    if (!list.length) return p.colors ? `<div class="line">Renk: ${esc(p.colors)}</div>` : "";
+    return `<div class="colors"><span class="lbl">Renkler:</span>${list.map(c => {
+      const idx = c.photo ? p.photos.indexOf(c.photo) : -1;
+      return idx >= 0
+        ? `<button type="button" class="cchip" data-goto="${idx}">${esc(c.name)}</button>`
+        : `<span class="cchip">${esc(c.name)}</span>`;
+    }).join("")}</div>`;
+  }
+
   function actHTML(p) {
-    const qty = cart[p.id] || 0;
+    const qty = productQty(p.id);
+    if (needsSize(p)) {
+      if (!qty) return `<button class="add" data-sizes><span class="only-lg">Beden Seç ve Sepete Ekle</span><span class="only-sm">Beden Seç</span></button>`;
+      const parts = sizesOf(p).filter(s => cart[keyOf(p.id, s)]).map(s => `${esc(s)}: ${cart[keyOf(p.id, s)]}`);
+      return `<button class="add alt" data-sizes><span class="only-lg">✓ ${qty} paket · ${parts.join(", ")}</span><span class="only-sm">✓ ${qty} paket</span><small><span class="only-lg">Bedenleri düzenle</span><span class="only-sm">Düzenle</span></small></button>`;
+    }
     return qty
       ? `<div class="stepper"><button data-dec aria-label="Azalt">−</button><span>${qty} paket · ${qty*p.pack} adet</span><button data-inc aria-label="Artır">+</button></div>`
       : `<button class="add" data-inc>Sepete Ekle</button>`;
   }
 
   function cardHTML(p) {
-    const qty = cart[p.id] || 0;
-    const info = [p.sizes && `Beden: ${esc(p.sizes)}`, p.colors && `Renk: ${esc(p.colors)}`].filter(Boolean).join(" · ");
+    const qty = productQty(p.id);
+    const colorByPhoto = new Map(colorsOf(p).filter(c => c.photo).map(c => [c.photo, c.name]));
+    const sizes = esc(sizeText(p));
     return `<article class="card ${qty ? "in-cart" : ""}" data-id="${esc(p.id)}">
       <div class="gallery">
         <div class="slides">
-          ${p.photos.map((src, i) => `<button class="slide" data-view aria-label="${esc(p.code)} fotoğraf ${i+1}"><img src="${esc(src)}" alt="${esc(p.code)}" loading="lazy" decoding="async"></button>`).join("")}
+          ${p.photos.map((src, i) => `<button class="slide" data-view aria-label="${esc(p.code)} fotoğraf ${i+1}"><img src="${esc(src)}" alt="${esc(p.code)}" loading="lazy" decoding="async">${colorByPhoto.has(src) ? `<span class="clabel">${esc(colorByPhoto.get(src))}</span>` : ""}</button>`).join("")}
         </div>
         ${isNew(p) ? `<span class="new">YENİ GELDİ</span>` : ""}
         ${p.photos.length ? `<button class="zoom" data-view aria-label="Fotoğrafları büyüt">⤢</button>` : ""}
         ${p.photos.length > 1 ? `<div class="dots">${p.photos.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}
       </div>
       <div class="body">
-        <div class="top"><div class="code">${esc(p.code)}</div><span class="cat">${esc(p.cats.join(", ") || "Diğer")}</span></div>
+        <div class="top"><div class="code">${esc(p.code)}</div><span class="cat">${esc(catsOf(p).join(", "))}</span></div>
         ${p.name ? `<div class="desc">${esc(p.name)}</div>` : ""}
-        ${info ? `<div class="line">${info}</div>` : ""}
+        ${sizes ? `<div class="line">${sizes}</div>` : ""}
+        ${colorsHTML(p)}
         <div class="pricebox">
           <div class="pack-price"><small>${packLabel(p.pack)} paket</small>${money(packPrice(p))}</div>
           <div class="price">Adet fiyatı<br><b>${money(p.price)}</b></div>
@@ -278,11 +359,22 @@
     });
   }
 
+  function gotoSlide(card, idx) {
+    const sl = card.querySelector(".slides");
+    if (sl) sl.scrollTo({left: idx * sl.clientWidth, behavior:"smooth"});
+  }
+
+  function renderChips() {
+    const counts = new Map();
+    for (const p of products) for (const c of new Set(catsOf(p).map(norm))) counts.set(c, (counts.get(c) || 0) + 1);
+    $("chips").innerHTML = [`<button class="chip ${catSel.size ? "" : "on"}" data-cat="">Tümü</button>`]
+      .concat(data.categories.map(c => `<button class="chip ${catSel.has(norm(c)) ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}<span class="n">${counts.get(norm(c)) || 0}</span></button>`)).join("");
+  }
+
   function render() {
     const list = visible();
     $("count").textContent = `${list.length} model`;
-    $("chips").innerHTML = [`<button class="chip ${catFilter ? "" : "on"}" data-cat="">Tümü</button>`]
-      .concat(data.categories.map(c => `<button class="chip ${norm(c) === norm(catFilter) ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)).join("");
+    renderChips();
     if (!list.length) {
       $("list").innerHTML = `<div class="empty">Aramanıza uygun model bulunamadı.</div>`;
     } else if (sortMode === "category" && !search) {
@@ -300,13 +392,32 @@
     renderCartBar();
   }
 
+  // Kategori değişince listenin başına dön (sadece aşağıdaysak).
+  function scrollToResults() {
+    const top = $("count").getBoundingClientRect().top + window.scrollY - $("tools").offsetHeight - 6;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
+
+  function toggleCat(name) {
+    if (!name) catSel.clear();
+    else if (catSel.has(norm(name))) catSel.delete(norm(name));
+    else catSel.add(norm(name));
+    render();
+    scrollToResults();
+  }
+
   function cartLines() {
-    return Object.entries(cart).map(([id, qty]) => ({p: products.find(x => x.id === id), qty})).filter(l => l.p && l.qty > 0);
+    const order = new Map(products.map((p, i) => [p.id, i]));
+    return Object.entries(cart)
+      .map(([key, qty]) => { const {id, size} = parseKey(key); return {key, p:products.find(x => x.id === id), size, qty}; })
+      .filter(l => l.p && l.qty > 0)
+      .sort((a, b) => order.get(a.p.id) - order.get(b.p.id) || sizesOf(a.p).indexOf(a.size) - sizesOf(b.p).indexOf(b.size));
   }
   function cartTotals() {
     const lines = cartLines();
     return {
       lines,
+      models: new Set(lines.map(l => l.p.id)).size,
       packs: lines.reduce((s,l) => s + l.qty, 0),
       pieces: lines.reduce((s,l) => s + l.qty * l.p.pack, 0),
       total: lines.reduce((s,l) => s + l.qty * packPrice(l.p), 0)
@@ -316,33 +427,58 @@
   function renderCartBar() {
     const t = cartTotals();
     $("cartbar").classList.toggle("show", t.packs > 0);
-    $("cartsum").innerHTML = `${t.lines.length} model · ${t.packs} paket · ${t.pieces} adet<br><b>${money(t.total)}</b>`;
+    $("cartsum").innerHTML = `${t.models} model · ${t.packs} paket · ${t.pieces} adet<br><b>${money(t.total)}</b>`;
   }
 
   function renderCartDialog() {
     const t = cartTotals();
     if (!t.lines.length) { $("cartDialog").close(); return; }
-    $("cartRows").innerHTML = t.lines.map(({p, qty}) => `
-      <div class="row" data-id="${esc(p.id)}">
+    $("cartRows").innerHTML = t.lines.map(({key, p, size, qty}) => `
+      <div class="row" data-key="${esc(key)}">
         <img src="${esc(p.photos[0] || "")}" alt="">
-        <div class="t"><b>${esc(p.code)}</b><br>${packLabel(p.pack)} paket × ${money(packPrice(p))}<br><b>${money(qty * packPrice(p))}</b></div>
+        <div class="t"><b>${esc(p.code)}</b>${size ? ` · Beden <b>${esc(size)}</b>` : ""}<br>${packLabel(p.pack)} paket × ${money(packPrice(p))}<br><b>${money(qty * packPrice(p))}</b></div>
         <div class="stepper"><button data-dec>−</button><span>${qty} paket<br>${qty*p.pack} adet</span><button data-inc>+</button></div>
       </div>`).join("");
-    $("cartTotals").innerHTML = `${t.lines.length} model · ${t.packs} paket · ${t.pieces} adet<br>Toplam: <b>${money(t.total)}</b>`;
+    $("cartTotals").innerHTML = `${t.models} model · ${t.packs} paket · ${t.pieces} adet<br>Toplam: <b>${money(t.total)}</b>`;
   }
 
-  function change(id, delta) {
-    const next = Math.max(0, (cart[id] || 0) + delta);
-    if (next) cart[id] = next; else delete cart[id];
+  function renderSizeDialog() {
+    const p = sizeProduct;
+    if (!p) return;
+    $("sizeTitle").textContent = p.code;
+    $("sizeInfo").textContent = `Her paket tek beden · ${packLabel(p.pack)} paket ${money(packPrice(p))}`;
+    $("sizeRows").innerHTML = sizesOf(p).map(s => {
+      const key = keyOf(p.id, s);
+      const qty = cart[key] || 0;
+      return `<div class="srow ${qty ? "has" : ""}" data-key="${esc(key)}">
+        <div class="sz">${esc(s)}<small>${qty ? `${qty * p.pack} adet · ${money(qty * packPrice(p))}` : "Seçilmedi"}</small></div>
+        <div class="stepper"><button data-dec aria-label="Azalt">−</button><span>${qty} paket</span><button data-inc aria-label="Artır">+</button></div>
+      </div>`;
+    }).join("");
+    const qty = productQty(p.id);
+    $("sizeTotals").innerHTML = qty ? `Bu model: ${qty} paket · ${qty * p.pack} adet<br>Tutar: <b>${money(qty * packPrice(p))}</b>` : "Almak istediğiniz bedenlerin paket sayısını seçin.";
+  }
+
+  function openSizeDialog(p) {
+    sizeProduct = p;
+    renderSizeDialog();
+    $("sizeDialog").showModal();
+  }
+
+  function change(key, delta) {
+    const next = Math.max(0, (cart[key] || 0) + delta);
+    if (next) cart[key] = next; else delete cart[key];
     saveCart();
+    const id = parseKey(key).id;
     const card = [...document.querySelectorAll(".card")].find(c => c.dataset.id === id);
     const p = products.find(x => x.id === id);
     if (card && p) {
-      card.classList.toggle("in-cart", !!cart[id]);
+      card.classList.toggle("in-cart", productQty(id) > 0);
       card.querySelector(".act").innerHTML = actHTML(p);
     }
     renderCartBar();
     if ($("cartDialog").open) renderCartDialog();
+    if ($("sizeDialog").open) renderSizeDialog();
   }
 
   function orderMessage() {
@@ -350,11 +486,20 @@
     const name = $("custName").value.trim();
     const note = $("custNote").value.trim();
     const clean = s => String(s || "").replace(/[*_~`]/g, "");
-    const blocks = t.lines.map(({p, qty}, i) => [
-      `*${i+1}) ${clean(p.code)}*${p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}`,
-      `   ${qty} paket × ${packLabel(p.pack)} = ${qty*p.pack} adet`,
-      `   Adet fiyatı ${money(p.price)} → *${money(qty*packPrice(p))}*`
-    ].join("\n"));
+    const groups = [];
+    for (const l of t.lines) {
+      let g = groups.find(x => x.p.id === l.p.id);
+      if (!g) groups.push(g = {p:l.p, lines:[]});
+      g.lines.push(l);
+    }
+    const blocks = groups.map(({p, lines}, i) => {
+      const qty = lines.reduce((s, l) => s + l.qty, 0);
+      const head = `*${i+1}) ${clean(p.code)}*${p.cats && p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}`;
+      const body = lines.some(l => l.size)
+        ? lines.map(l => `   Beden ${clean(l.size)}: ${l.qty} paket × ${packLabel(p.pack)} = ${l.qty*p.pack} adet`)
+        : [`   ${qty} paket × ${packLabel(p.pack)} = ${qty*p.pack} adet`];
+      return [head, ...body, `   Adet fiyatı ${money(p.price)} → *${money(qty*packPrice(p))}*`].join("\n");
+    });
     return [
       "🛒 *YENİ SİPARİŞ*",
       `👤 ${clean(name)}`,
@@ -379,26 +524,41 @@
   }
 
   function openViewer(p) {
+    const colorByPhoto = new Map(colorsOf(p).filter(c => c.photo).map(c => [c.photo, c.name]));
+    const info = [p.name, sizeText(p), colorsOf(p).length ? "Renkler: " + colorsOf(p).map(c => c.name).join(", ") : (p.colors && "Renk: " + p.colors)].filter(Boolean);
     $("viewTitle").textContent = p.code;
-    $("viewBody").innerHTML = p.photos.map(src => `<img src="${esc(src)}" alt="${esc(p.code)}">`).join("") +
-      `<div class="line">${esc([p.name, p.sizes && "Beden: " + p.sizes, p.colors && "Renk: " + p.colors].filter(Boolean).join(" · "))}</div>`;
+    $("viewBody").innerHTML = p.photos.map(src => `<figure><img src="${esc(src)}" alt="${esc(p.code)}">${colorByPhoto.has(src) ? `<figcaption>${esc(colorByPhoto.get(src))}</figcaption>` : ""}</figure>`).join("") +
+      `<div class="line">${esc(info.join(" · "))}</div>`;
     $("viewDialog").showModal();
   }
 
   document.addEventListener("click", e => {
     const close = e.target.closest("[data-close]");
     if (close) return close.closest("dialog").close();
-    const holder = e.target.closest("[data-id]");
-    if (holder) {
-      const id = holder.dataset.id;
-      if (e.target.closest("[data-inc]")) return change(id, 1);
-      if (e.target.closest("[data-dec]")) return change(id, -1);
-      if (e.target.closest("[data-view]")) return openViewer(products.find(p => p.id === id));
+    const keyed = e.target.closest("[data-key]");
+    if (keyed) {
+      if (e.target.closest("[data-inc]")) return change(keyed.dataset.key, 1);
+      if (e.target.closest("[data-dec]")) return change(keyed.dataset.key, -1);
+      return;
+    }
+    const card = e.target.closest("[data-id]");
+    if (card) {
+      const p = products.find(x => x.id === card.dataset.id);
+      if (!p) return;
+      if (e.target.closest("[data-sizes]")) return openSizeDialog(p);
+      if (e.target.closest("[data-inc]")) return change(p.id, 1);
+      if (e.target.closest("[data-dec]")) return change(p.id, -1);
+      const go = e.target.closest("[data-goto]");
+      if (go) return gotoSlide(card, Number(go.dataset.goto));
+      if (e.target.closest("[data-view]")) return openViewer(p);
+      return;
     }
     const chip = e.target.closest("[data-cat]");
-    if (chip) { catFilter = chip.dataset.cat; $("cat").value = catFilter; render(); }
+    if (chip) toggleCat(chip.dataset.cat);
   });
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+  $("sizeDialog").addEventListener("close", () => { sizeProduct = null; });
+
   const VIEW_KEY = "unrealKatalogGorunum";
   function setViewMode(mode) {
     document.body.classList.toggle("compact", mode === "compact");
@@ -407,10 +567,24 @@
   }
   document.querySelectorAll("[data-viewmode]").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.viewmode)));
   setViewMode((() => { try { return localStorage.getItem(VIEW_KEY) || "large"; } catch (_) { return "large"; } })());
-  window.addEventListener("scroll", () => $("tools").classList.toggle("stuck", window.scrollY > 120), {passive:true});
+
+  // Ürünlere doğru kaydırınca arama/sıralama/kategoriler gizlenir, geri kaydırınca hemen gelir.
+  let lastY = 0;
+  window.addEventListener("scroll", () => {
+    const tools = $("tools");
+    const y = Math.max(0, window.scrollY);
+    const hero = document.querySelector(".hero");
+    const start = hero.offsetTop + hero.offsetHeight + 20;
+    const dy = y - lastY;
+    if (y <= start || document.activeElement === $("search")) { tools.classList.remove("hide"); lastY = y; }
+    else if (dy > 8) { tools.classList.add("hide"); lastY = y; }
+    else if (dy < -8) { tools.classList.remove("hide"); lastY = y; }
+    tools.classList.toggle("stuck", y > start);
+  }, {passive:true});
+  $("search").addEventListener("focus", () => $("tools").classList.remove("hide"));
+
   $("search").addEventListener("input", e => { search = e.target.value; render(); });
   $("sort").addEventListener("change", e => { sortMode = e.target.value; render(); });
-  $("cat").addEventListener("change", e => { catFilter = e.target.value; render(); });
   $("openCart").addEventListener("click", () => { renderCartDialog(); $("cartDialog").showModal(); });
   $("sendOrder").addEventListener("click", sendOrder);
   $("custName").addEventListener("input", e => e.target.style.borderColor = "");
@@ -421,9 +595,9 @@
       const res = await fetch(`katalog.json?t=${Date.now()}`, {cache:"no-store"});
       if (!res.ok) throw new Error(res.status);
       data = await res.json();
-      products = (data.products || []).filter(p => p.price > 0 && p.pack > 0);
-      data.categories = [...new Set(products.flatMap(p => p.cats))].sort((a,b) => catRank(a) - catRank(b) || a.localeCompare(b,"tr"));
-      $("cat").innerHTML = `<option value="">Tüm kategoriler</option>` + data.categories.map(c => `<option>${esc(c)}</option>`).join("");
+      products = (data.products || []).filter(p => p.price > 0 && p.pack > 0).map(p => ({...p, cats:Array.isArray(p.cats) ? p.cats : [], photos:Array.isArray(p.photos) ? p.photos : []}));
+      // Sadece içinde ürün olan kategoriler görünür.
+      data.categories = [...new Set(products.flatMap(catsOf))].sort((a,b) => catRank(a) - catRank(b) || a.localeCompare(b,"tr"));
       $("meta").textContent = `${products.length} model · Güncelleme: ${fmtDate(data.updatedAt)}`;
       loadCart();
       render();
