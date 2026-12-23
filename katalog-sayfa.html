@@ -381,7 +381,7 @@
   const priceHTML = p => `<div class="pack-price">${money(packPrice(p))}<small>${p.pack > 1 ? `${p.pack} × ${money(p.price)}` : "paket fiyatı"}</small></div>`;
 
   function galleryHTML(p, view) {
-    const colorByPhoto = new Map(view ? [] : colorsOf(p).filter(c => c.photo).map(c => [c.photo, c.name]));
+    const colorByPhoto = new Map(view ? [] : colorsOf(p).filter((c, _, all) => c.photo && all.filter(x => x.photo === c.photo).length === 1).map(c => [c.photo, c.name]));
     return `<div class="slides">
           ${p.photos.map((src, i) => `<${view ? "button" : "div"} class="slide" ${view ? `data-view aria-label="${esc(p.code)} ayrıntı"` : ""}><img src="${esc(src)}" alt="${esc(p.code)} fotoğraf ${i+1}" loading="lazy" decoding="async">${colorByPhoto.has(src) ? `<span class="clabel">${esc(colorByPhoto.get(src))}</span>` : ""}</${view ? "button" : "div"}>`).join("")}
         </div>
@@ -730,7 +730,7 @@
       const res = await fetch(`katalog.json?t=${Date.now()}`, {cache:"no-store"});
       if (!res.ok) throw new Error(res.status);
       data = await res.json();
-      products = (data.products || []).filter(p => p.price > 0 && p.pack > 0).map(p => ({...p, cats:Array.isArray(p.cats) ? p.cats : [], photos:Array.isArray(p.photos) ? p.photos : []}));
+      products = (data.products || []).filter(p => p.price > 0 && p.pack > 0).map(p => ({...p, cats:Array.isArray(p.cats) ? p.cats : [], photos:Array.isArray(p.photos) ? [...new Set(p.photos)] : []}));
       for (const p of products) { p.sizeTokens = sizeTokens(p); p.traits = traitsOf(p); }
       // Sadece içinde ürün olan kategoriler görünür.
       data.categories = [...new Set(products.flatMap(catsOf))].sort((a,b) => catRank(a) - catRank(b) || a.localeCompare(b,"tr"));
