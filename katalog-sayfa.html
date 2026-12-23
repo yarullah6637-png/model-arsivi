@@ -59,7 +59,7 @@
     .dots i.on{background:#fff;width:16px;border-radius:4px}
     .new{position:absolute;left:8px;top:8px;background:var(--success);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 9px;pointer-events:none}
     .body{padding:7px 4px 0}
-    .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+    .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
     .code{font-weight:800;font-size:16px;letter-spacing:-.01em}
     .size{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
     .buy{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
@@ -169,7 +169,7 @@
     <div class="tools" id="tools">
       <div class="tool-row">
         <input id="search" type="search" placeholder="Kod veya model ara" aria-label="Ara" autocomplete="off">
-        <button type="button" id="openFilter">Beden · Sırala</button>
+        <button type="button" id="openFilter">Sırala · Seç</button>
         <button type="button" id="viewToggle" aria-label="Fotoğraf boyutunu değiştir"></button>
       </div>
       <div class="chips" id="chips"></div>
@@ -210,7 +210,7 @@
   </dialog>
 
   <dialog id="filterDialog">
-    <div class="mhead"><h3>Beden ve sıralama</h3><button class="close" data-close aria-label="Kapat">×</button></div>
+    <div class="mhead"><h3>Sırala ve seç</h3><button class="close" data-close aria-label="Kapat">×</button></div>
     <div class="mbody" id="filterBody"></div>
   </dialog>
 
@@ -229,7 +229,6 @@
   const $ = id => document.getElementById(id);
   let data = null, products = [], cart = {}, search = "", sortMode = "smart";
   const catSel = new Set();      // seçili kategoriler (küçük harf); boşsa "Tümü"
-  const sizeSel = new Set();     // seçili bedenler
   const traitSel = new Set();    // seçili özellikler
   let opt = null;                // açık renk/beden paneli: {p, colors, sizes, qty, editing}
 
@@ -251,7 +250,8 @@
   const mainCat = p => catsOf(p)[0];
   const sizesOf = p => Array.isArray(p.sizeList) ? p.sizeList.filter(Boolean) : [];
   const colorsOf = p => Array.isArray(p.colorList) ? p.colorList.filter(c => c && c.name) : [];
-  // Birden fazla renk veya beden varsa müşteri sepete eklerken seçer; tek seçenek sorulmaz.
+  // Birden fazla renk varsa müşteri sepete eklerken seçer.
+  // Beden yalnızca panelde "Tek beden" işaretlenmiş, birden fazla bedenli ürünlerde sorulur.
   const needsChoice = p => p.optColors.length > 1 || p.optSizes.length > 1;
   // Sepet anahtarı: ürün::beden::renk (boş olanlar yazılmaz)
   const keyOf = (id, size, color) => color ? [id, size, color].join(KEY_SEP) : size ? id + KEY_SEP + size : id;
@@ -280,32 +280,6 @@
   const ageDays = p => p.arrival ? Math.max(0, (Date.now() - new Date(p.arrival + "T12:00:00").getTime()) / 86400000) : 999;
   const isNew = p => ageDays(p) <= NEW_DAYS;
 
-  // Bedenler panelde farklı biçimlerde yazılmış olabilir (M/L, "M L XL", XL2XL); hepsini aynı listeye çevirir.
-  const SIZE_ORDER = ["S","M","L","XL","2XL","3XL","4XL","5XL","6XL"];
-  // Eğik çizgiyle yazılan iki komşu beden (L/XL) iki seçenek değil, tek bir ara bedendir.
-  const SIZE_RE = /\d{2}-\d{2}|[2-6]XL|XL|[SML]/g;
-  function sizeRank(v) {
-    const [a, b] = v.split("/");
-    const i = SIZE_ORDER.indexOf(a);
-    return i < 0 ? 99 : b ? i + .5 : i;
-  }
-  const bySize = (a, b) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
-  function sizeTokens(p) {
-    const raw = (sizesOf(p).length ? sizesOf(p).join(",") : String(p.sizes || "")).toUpperCase();
-    const found = raw.split(",").flatMap(part => {
-      const t = part.match(SIZE_RE) || [];
-      const between = t.length === 2 && /^\s*\S+?\s*\/\s*\S+\s*$/.test(part) && SIZE_ORDER.indexOf(t[1]) - SIZE_ORDER.indexOf(t[0]) === 1;
-      return between ? [t.join("/")] : t;
-    });
-    return [...new Set(found)].sort(bySize);
-  }
-  // Kartta kısa gösterim: M, L, XL, 2XL → M–2XL
-  function shortSize(p) {
-    const t = p.sizeTokens, i = SIZE_ORDER.indexOf(t[0]);
-    if (t.length > 2 && i >= 0 && t.every((s, k) => s === SIZE_ORDER[i + k])) return `${t[0]}–${t[t.length - 1]}`;
-    return t.join(", ") || p.sizes || "";
-  }
-
   // Ürün adı ve etiketlerinden çıkarılan özellikler.
   const TRAITS = [
     ["Bambu", /bambu/], ["Pamuklu", /pamuk|penye/], ["Dantelli", /dantel/],
@@ -325,7 +299,7 @@
     const m = norm(p.code).match(/^(\S+) (beyaz|siyah|ten|krem|ekru|vizon|lacivert|kırmızı|bordo|gri|pembe)$/);
     return m ? `${m[1]}|${mainCat(p)}|${p.price}` : p.id;
   };
-  const baseScore = p => 60 * Math.exp(-ageDays(p) / 21) + (p.sizeTokens.length ? 4 : 0);
+  const baseScore = p => 60 * Math.exp(-ageDays(p) / 21) + (p.sizes ? 4 : 0);
   const smartCache = new Map();
   function smartOrder(list) {
     const families = new Map();
@@ -360,11 +334,11 @@
     return out;
   }
 
-  // Benzer modeller: aynı kategori, ortak özellik, ortak beden ve yakın fiyat.
+  // Benzer modeller: aynı kategori, ortak özellik, aynı beden yazısı ve yakın fiyat.
   function similarTo(p) {
     const score = x => (mainCat(x) === mainCat(p) ? 5 : 0)
       + 2 * x.traits.filter(t => p.traits.includes(t)).length
-      + (x.sizeTokens.some(s => p.sizeTokens.includes(s)) ? 2 : 0)
+      + (p.sizes && norm(x.sizes) === norm(p.sizes) ? 2 : 0)
       + 3 * Math.min(x.price, p.price) / Math.max(x.price, p.price)
       + Math.exp(-ageDays(x) / 30);
     return products.filter(x => x.id !== p.id && x.photos.length).map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(x => x[1]);
@@ -412,11 +386,8 @@
     return list;
   }
 
-  function sizeText(p) {
-    const list = sizesOf(p);
-    if (!list.length) return p.sizes ? `Beden: ${p.sizes}` : "";
-    return `Beden: ${list.join(", ")}`;
-  }
+  // Beden panelde nasıl yazıldıysa öyle gösterilir; bölünmez, yorumlanmaz.
+  const sizeText = p => String(p.sizes || "").trim();
 
   function actHTML(p) {
     const qty = productQty(p.id);
@@ -490,7 +461,7 @@
         ${isNew(p) ? `<span class="new">Yeni</span>` : ""}
       </div>
       <div class="body">
-        <div class="top"><div class="code">${esc(p.code)}</div><div class="size">${esc(shortSize(p))}</div></div>
+        <div class="top"><div class="code">${esc(p.code)}</div><div class="size">${esc(sizeText(p))}</div></div>
         <div class="buy">${priceHTML(p)}<div class="act">${actHTML(p)}</div></div>
       </div>
     </article>`;
@@ -528,42 +499,31 @@
     ["price_desc", "Pahalıdan ucuza"],
     ["code", "Ürün kodu"]
   ];
-  const hasSize = p => p.sizeTokens.some(s => sizeSel.has(s));
-  // Beden seçiliyse uyanlar önce; bedeni yazılmamış ürünler ayrı bölümde kalır.
-  function results() {
-    const all = visible();
-    return sizeSel.size
-      ? {list:all.filter(hasSize), unknown:all.filter(p => !p.sizeTokens.length)}
-      : {list:all, unknown:[]};
-  }
-
   function renderFilter() {
-    const sizes = [...new Set(products.flatMap(p => p.sizeTokens))].sort(bySize);
     const traits = TRAITS.map(t => t[0]).filter(t => products.some(p => p.traits.includes(t)));
     const pill = (kind, v, on, label = v) => `<button type="button" class="chip ${on ? "on" : ""}" aria-pressed="${on}" data-${kind}="${esc(v)}">${esc(label)}</button>`;
-    const n = results().list.length;
+    const n = visible().length;
     $("filterBody").innerHTML = `
-      <div class="fhead">Beden</div><div class="pills">${sizes.map(v => pill("size", v, sizeSel.has(v))).join("")}</div>
       <div class="fhead">Özellik</div><div class="pills">${traits.map(v => pill("trait", v, traitSel.has(v))).join("")}</div>
       <div class="fhead">Sıralama <small>Önerilen: yeniler önde, çeşitler karışık</small></div><div class="pills">${SORTS.map(([v, name]) => pill("sort", v, sortMode === v, name)).join("")}</div>
       <div class="ffoot"><button type="button" class="reset" data-reset>Temizle</button><button type="button" class="done" data-close>${n} modeli göster</button></div>`;
   }
 
   function resetFilters() {
-    sizeSel.clear(); traitSel.clear(); catSel.clear();
+    traitSel.clear(); catSel.clear();
     search = ""; $("search").value = ""; sortMode = "smart";
   }
 
   function render() {
-    const {list, unknown} = results();
-    const nf = sizeSel.size + traitSel.size;
+    const list = visible();
+    const nf = traitSel.size;
     $("openFilter").classList.toggle("on", nf > 0 || sortMode !== "smart");
     const active = nf || search || catSel.size || sortMode !== "smart";
     $("count").hidden = !active;
-    $("count").innerHTML = active ? `<span>${[`${list.length} model`, ...sizeSel, ...traitSel, sortMode !== "smart" ? SORTS.find(x => x[0] === sortMode)[1] : ""].filter(Boolean).map(esc).join(" · ")}</span><button type="button" data-reset>Temizle</button>` : "";
+    $("count").innerHTML = active ? `<span>${[`${list.length} model`, ...traitSel, sortMode !== "smart" ? SORTS.find(x => x[0] === sortMode)[1] : ""].filter(Boolean).map(esc).join(" · ")}</span><button type="button" data-reset>Temizle</button>` : "";
     renderChips();
     const out = [];
-    if (!list.length && !unknown.length) {
+    if (!list.length) {
       const d = document.createElement("div");
       d.className = "empty";
       d.textContent = "Aramanıza uygun model bulunamadı.";
@@ -573,7 +533,6 @@
       for (const p of list) groups.has(mainCat(p)) ? groups.get(mainCat(p)).push(p) : groups.set(mainCat(p), [p]);
       for (const [name, items] of groups) out.push(titleOf(name, items.length), gridOf(items));
     } else out.push(gridOf(list));
-    if (unknown.length) out.push(titleOf("Bedeni yazılmamış", unknown.length), gridOf(unknown));
     $("list").replaceChildren(...out);
     renderCartBar();
   }
@@ -714,7 +673,7 @@
     }
     const blocks = groups.map(({p, lines}, i) => {
       const qty = lines.reduce((s, l) => s + l.qty, 0);
-      const head = `*${i+1}) ${clean(p.code)}*${p.cats && p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}`;
+      const head = `*${i+1}) ${clean(p.code)}*${p.cats && p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}${sizeText(p) ? `\n   Beden: ${clean(sizeText(p))}` : ""}`;
       const body = lines.some(l => l.size || l.color)
         ? lines.map(l => `   ${clean(variantText(l)) || "Renk/beden seçilmedi"}: ${l.qty} paket × ${packLabel(p.pack)} = ${l.qty*p.pack} adet`)
         : [`   ${qty} paket × ${packLabel(p.pack)} = ${qty*p.pack} adet`];
@@ -744,7 +703,7 @@
 
   function openViewer(p) {
     const colors = colorsOf(p);
-    const info = [sizeText(p), !colors.length && p.colors ? `Renk: ${p.colors}` : ""].filter(Boolean);
+    const info = [sizeText(p) && `Beden: ${sizeText(p)}`, !colors.length && p.colors ? `Renk: ${p.colors}` : ""].filter(Boolean);
     const similar = similarTo(p);
     $("viewTitle").textContent = p.code;
     const img = cards.get(p.id)?.querySelector("img");
@@ -768,12 +727,11 @@
       return;
     }
     if (e.target.closest("#optDialog")) return optClick(e);
-    const pick = e.target.closest("[data-sort],[data-size],[data-trait]");
+    const pick = e.target.closest("[data-sort],[data-trait]");
     if (pick) {
-      const {sort, size, trait} = pick.dataset;
+      const {sort, trait} = pick.dataset;
       if (sort) sortMode = sort;
-      const [set, v] = size ? [sizeSel, size] : [traitSel, trait];
-      if (v) set.has(v) ? set.delete(v) : set.add(v);
+      if (trait) traitSel.has(trait) ? traitSel.delete(trait) : traitSel.add(trait);
       render(); renderFilter();
       return;
     }
@@ -860,7 +818,7 @@
       if (!res.ok) throw new Error(res.status);
       data = await res.json();
       products = (data.products || []).filter(p => p.price > 0 && p.pack > 0).map(p => ({...p, cats:Array.isArray(p.cats) ? p.cats : [], photos:Array.isArray(p.photos) ? [...new Set(p.photos)] : []}));
-      for (const p of products) { p.sizeTokens = sizeTokens(p); p.traits = traitsOf(p); p.optColors = colorOptions(p); p.optSizes = sizesOf(p).length ? sizesOf(p) : p.sizeTokens; }
+      for (const p of products) { p.traits = traitsOf(p); p.optColors = colorOptions(p); p.optSizes = p.sizeMode === "single" ? sizesOf(p) : []; }
       // Sadece içinde ürün olan kategoriler görünür.
       data.categories = [...new Set(products.flatMap(catsOf))].sort((a,b) => catRank(a) - catRank(b) || a.localeCompare(b,"tr"));
       $("meta").textContent = `${products.length} model · ${fmtDate(data.updatedAt)}`;
