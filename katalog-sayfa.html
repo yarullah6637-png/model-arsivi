@@ -282,16 +282,28 @@
 
   // Bedenler panelde farklı biçimlerde yazılmış olabilir (M/L, "M L XL", XL2XL); hepsini aynı listeye çevirir.
   const SIZE_ORDER = ["S","M","L","XL","2XL","3XL","4XL","5XL","6XL"];
+  // Eğik çizgiyle yazılan iki komşu beden (L/XL) iki seçenek değil, tek bir ara bedendir.
+  const SIZE_RE = /\d{2}-\d{2}|[2-6]XL|XL|[SML]/g;
+  function sizeRank(v) {
+    const [a, b] = v.split("/");
+    const i = SIZE_ORDER.indexOf(a);
+    return i < 0 ? 99 : b ? i + .5 : i;
+  }
+  const bySize = (a, b) => sizeRank(a) - sizeRank(b) || a.localeCompare(b);
   function sizeTokens(p) {
-    const raw = (sizesOf(p).length ? sizesOf(p).join(" ") : String(p.sizes || "")).toUpperCase();
-    const found = [...new Set(raw.match(/\d{2}-\d{2}|[2-6]XL|XL|[SML]/g) || [])];
-    return found.sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b) || a.localeCompare(b));
+    const raw = (sizesOf(p).length ? sizesOf(p).join(",") : String(p.sizes || "")).toUpperCase();
+    const found = raw.split(",").flatMap(part => {
+      const t = part.match(SIZE_RE) || [];
+      const between = t.length === 2 && /^\s*\S+?\s*\/\s*\S+\s*$/.test(part) && SIZE_ORDER.indexOf(t[1]) - SIZE_ORDER.indexOf(t[0]) === 1;
+      return between ? [t.join("/")] : t;
+    });
+    return [...new Set(found)].sort(bySize);
   }
   // Kartta kısa gösterim: M, L, XL, 2XL → M–2XL
   function shortSize(p) {
     const t = p.sizeTokens, i = SIZE_ORDER.indexOf(t[0]);
     if (t.length > 2 && i >= 0 && t.every((s, k) => s === SIZE_ORDER[i + k])) return `${t[0]}–${t[t.length - 1]}`;
-    return t.join(" / ") || p.sizes || "";
+    return t.join(", ") || p.sizes || "";
   }
 
   // Ürün adı ve etiketlerinden çıkarılan özellikler.
@@ -526,10 +538,7 @@
   }
 
   function renderFilter() {
-    const sizes = [...new Set(products.flatMap(p => p.sizeTokens))].sort((a, b) => {
-      const i = SIZE_ORDER.indexOf(a), j = SIZE_ORDER.indexOf(b);
-      return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b);
-    });
+    const sizes = [...new Set(products.flatMap(p => p.sizeTokens))].sort(bySize);
     const traits = TRAITS.map(t => t[0]).filter(t => products.some(p => p.traits.includes(t)));
     const pill = (kind, v, on, label = v) => `<button type="button" class="chip ${on ? "on" : ""}" aria-pressed="${on}" data-${kind}="${esc(v)}">${esc(label)}</button>`;
     const n = results().list.length;
