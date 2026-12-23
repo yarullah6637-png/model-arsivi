@@ -2736,6 +2736,8 @@
   const CATALOG_KEYS = {repo:"modelArchiveCatalogRepo", token:"modelArchiveCatalogToken", url:"modelArchiveCatalogUrl"};
   const CATALOG_PHOTO_MAX = 900;
   const CATALOG_PHOTO_QUALITY = 0.74;
+  const CATALOG_THUMB_MAX = 720;       // listede görünen küçük kapak fotoğrafı
+  const CATALOG_THUMB_QUALITY = 0.62;
   const CATALOG_MAX_PHOTOS = 10;
   let catalogBusy = false;
 
@@ -2827,6 +2829,7 @@
   function catalogPhotoPath(photo) {
     return `img/${safePathPart(photo.id)}.jpg`;
   }
+  const catalogThumbPath = photo => `img/k-${safePathPart(photo.id)}.jpg`;
 
   // Kapak önce, sonra renk sırasıyla renk fotoğrafları, sonra ek fotoğraflar.
   function orderedPhotos(p) {
@@ -2949,25 +2952,37 @@
           paths.push(path);
           pathById.set(ph.id, path);
           if (remote.has(path)) entries.set(path, remote.get(path));
-          else if (!newPhotos.some(x => x.path === path)) newPhotos.push({path, ph});
+          else if (!newPhotos.some(x => x.path === path)) newPhotos.push({path, ph, max:CATALOG_PHOTO_MAX, quality:CATALOG_PHOTO_QUALITY});
         }
-        items.push({p, paths, pathById});
+        // Kapağın küçük hali: müşteri listesi hızlı açılsın.
+        const cover = orderedPhotos(p)[0];
+        const thumb = cover ? catalogThumbPath(cover) : "";
+        if (thumb && remote.has(thumb)) entries.set(thumb, remote.get(thumb));
+        else if (thumb && !newPhotos.some(x => x.path === thumb)) newPhotos.push({path:thumb, ph:cover, max:CATALOG_THUMB_MAX, quality:CATALOG_THUMB_QUALITY});
+        items.push({p, paths, pathById, thumb});
       }
       for (let i = 0; i < newPhotos.length; i++) {
         status(`Yeni fotoğraflar yükleniyor: ${i + 1} / ${newPhotos.length}`);
-        const small = await compressImage(newPhotos[i].ph.blob, CATALOG_PHOTO_MAX, CATALOG_PHOTO_QUALITY);
+        const small = await compressImage(newPhotos[i].ph.blob, newPhotos[i].max, newPhotos[i].quality);
         await ensureFile(newPhotos[i].path, new Uint8Array(await small.arrayBuffer()));
         if (newPhotos.length > 20) await sleep(600); // GitHub dakika sınırına takılmamak için
       }
 
       // 2) Katalog verisi (notlar ve arşiv yok).
-      const data = items.map(({p, paths, pathById}) => ({
+      // Aynı fotoğraf birkaç renge yüklenmişse müşteri onu bir kez görür.
+      const pathBySha = new Map();
+      const samePhoto = path => {
+        const sha = entries.get(path);
+        if (!pathBySha.has(sha)) pathBySha.set(sha, path);
+        return pathBySha.get(sha);
+      };
+      const data = items.map(({p, paths, pathById, thumb}) => ({
         id:p.id,
         code:p.code,
         cats:productCategories(p),
         name:p.name || "",
         colors:colorText(p),
-        colorList:productColorList(p).map(c => ({name:c.name, photo:pathById.get(c.photoId) || ""})),
+        colorList:productColorList(p).map(c => ({name:c.name, photo:pathById.has(c.photoId) ? samePhoto(pathById.get(c.photoId)) : ""})),
         sizes:productSizeList(p).length ? productSizeList(p).join(", ") : (p.sizes || ""),
         sizeList:productSizeList(p),
         sizeMode:p.sizeMode === "single" ? "single" : "mixed",
@@ -2975,7 +2990,8 @@
         price:Number(p.price),
         pack:validPack(p.packSize),
         arrival:p.lastArrival || "",
-        photos:paths
+        photos:[...new Set(paths.map(samePhoto))],
+        thumb
       }));
       const content = {categoryOrder:CATALOG_CATEGORY_ORDER, whatsapp:CATALOG_WHATSAPP, products:data};
       const contentKey = JSON.stringify(content);
