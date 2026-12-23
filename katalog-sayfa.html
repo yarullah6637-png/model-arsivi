@@ -673,7 +673,7 @@
     }
     const blocks = groups.map(({p, lines}, i) => {
       const qty = lines.reduce((s, l) => s + l.qty, 0);
-      const head = `*${i+1}) ${clean(p.code)}*${p.cats && p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}${sizeText(p) ? `\n   Beden: ${clean(sizeText(p))}` : ""}`;
+      const head = `*${i+1}) ${clean(p.code)}*${p.cats && p.cats.length ? " · " + clean(p.cats.join(", ")) : ""}${sizeText(p) && !lines.some(l => l.size) ? `\n   Beden: ${clean(sizeText(p))}` : ""}`;
       const body = lines.some(l => l.size || l.color)
         ? lines.map(l => `   ${clean(variantText(l)) || "Renk/beden seçilmedi"}: ${l.qty} paket × ${packLabel(p.pack)} = ${l.qty*p.pack} adet`)
         : [`   ${qty} paket × ${packLabel(p.pack)} = ${qty*p.pack} adet`];
