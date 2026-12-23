@@ -163,7 +163,7 @@
   <main class="app">
     <section class="hero">
       <div class="brand"><b>UN REAL</b><span id="meta"></span></div>
-      <h1>Sepete ekle, ismini yaz, WhatsApp'tan gönder</h1>
+      <h1>Sepete ekle, WhatsApp'tan gönder</h1>
     </section>
 
     <div class="tools" id="tools">
@@ -189,7 +189,7 @@
     <div class="mbody">
       <div id="cartRows"></div>
       <div class="totals" id="cartTotals"></div>
-      <label for="custName">Adınız / Firma adınız *</label>
+      <label for="custName">Adınız / Firma adınız (isteğe bağlı)</label>
       <input id="custName" maxlength="80" autocomplete="name" placeholder="Örn. Ayşe Yılmaz – Yılmaz Butik">
       <label for="custNote">Not (isteğe bağlı)</label>
       <textarea id="custNote" maxlength="300" rows="2" placeholder="Renk tercihi, teslimat vb."></textarea>
@@ -681,7 +681,7 @@
     });
     return [
       "🛒 *YENİ SİPARİŞ*",
-      `👤 ${clean(name)}`,
+      ...(name ? [`👤 ${clean(name)}`] : []),
       "",
       blocks.join("\n\n"),
       "",
@@ -694,9 +694,8 @@
     ].join("\n");
   }
 
-  function sendOrder(e) {
+  function sendOrder() {
     const name = $("custName").value.trim();
-    if (!name) { e.preventDefault(); $("custName").focus(); $("custName").style.borderColor = "var(--danger)"; return; }
     try { localStorage.setItem(NAME_KEY, name); } catch (_) {}
     $("sendOrder").href = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(orderMessage())}`;
   }
@@ -804,7 +803,6 @@
   $("filterDialog").addEventListener("close", scrollToResults);
   $("openCart").addEventListener("click", () => { renderCartDialog(); $("cartDialog").showModal(); });
   $("sendOrder").addEventListener("click", sendOrder);
-  $("custName").addEventListener("input", e => e.target.style.borderColor = "");
   $("clearCart").addEventListener("click", e => {
     const b = e.currentTarget;
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Emin misiniz? Boşaltmak için tekrar dokunun"; return; }
