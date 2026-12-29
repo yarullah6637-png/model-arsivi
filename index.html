@@ -2018,116 +2018,77 @@
     return list;
   }
 
-  // Müşteriyi web kataloğuna yönlendiren yazı (PDF'in üstünde ve kopyalanan mesajda).
-  const ORDER_TEXT = "Bu katalogdaki ürünleri web sitemizden seçip sepete ekleyebilir, siparişinizi WhatsApp'tan bize gönderebilirsiniz.";
+  // Müşteriyi web kataloğuna yönlendiren kısa yazı (PDF'in üstünde ve PDF'le giden mesajda).
+  const ORDER_STEPS = "Siteyi aç → Sepete ekle → Bize gönder";
   const orderUrlLabel = url => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const orderMessageText = url => `PDF'teki ürünler için:\n${ORDER_STEPS}\n${url}`;
 
-  // Kapağın en üstündeki sipariş kutusu; tıklanabilir alanı döndürür.
-  function drawOrderBanner(ctx, orderUrl, margin, pageWidth) {
-    const box = {x:margin, y:52, w:pageWidth - margin * 2, h:222, url:orderUrl};
+  // Tek satırlık yazı: sığmazsa punto küçülür.
+  function fitText(ctx, text, x, y, maxWidth, weight, size) {
+    do ctx.font = `${weight} ${size}px 'Segoe UI',sans-serif`; while (ctx.measureText(text).width > maxWidth && --size > 12);
+    ctx.fillText(text, x, y);
+    return ctx.measureText(text).width;
+  }
+
+  // Kapağın sipariş kutusu; tıklanabilir alanı döndürür.
+  function drawOrderBanner(ctx, orderUrl, x, y, w) {
+    const box = {x, y, w, h:84, url:orderUrl};
+    const half = w / 2;
     ctx.fillStyle = "#e9f6f0";
-    ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.fillRect(x, y, w, box.h);
     ctx.fillStyle = "#16845b";
-    ctx.fillRect(box.x, box.y, 10, box.h);
+    ctx.fillRect(x + half + 40, y, half - 40, box.h);
     ctx.fillStyle = "#211f2b";
-    ctx.font = "700 28px 'Segoe UI',sans-serif";
-    wrapCanvasText(ctx, ORDER_TEXT, box.x + 38, box.y + 26, box.w - 76, 40, 3);
-    const label = "Sipariş için dokunun:  " + orderUrlLabel(orderUrl);
-    let size = 30;
-    do ctx.font = `800 ${size}px 'Segoe UI',sans-serif`; while (ctx.measureText(label).width > box.w - 130 && --size > 14);
-    const width = ctx.measureText(label).width + 54;
-    ctx.fillStyle = "#16845b";
-    ctx.fillRect(box.x + 38, box.y + 128, width, 68);
+    fitText(ctx, ORDER_STEPS, x + 22, y + box.h / 2, half + 40 - 44, 800, 30);
     ctx.fillStyle = "#ffffff";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, box.x + 65, box.y + 163);
-    ctx.textBaseline = "top";
+    ctx.textAlign = "center";
+    fitText(ctx, orderUrlLabel(orderUrl) + "  ›", x + half + 40 + (half - 40) / 2, y + box.h / 2, half - 80, 800, 32);
+    ctx.textAlign = "left";
     return box;
   }
 
-  // First page: unique total models, category membership counts and exact page ranges.
-  // For multi-category products, category totals may exceed the unique model count.
+  // İlk sayfa yalnızca içeriği kadar yüksektir: başlık, sipariş kutusu, kategoriler.
+  const SUMMARY_COLUMNS = 3, SUMMARY_ROW = 50;
+  const summaryHeight = (groups, orderUrl) => 104 + (orderUrl ? 104 : 0) + Math.ceil(groups.length / SUMMARY_COLUMNS) * SUMMARY_ROW + 22;
+
   function drawCatalogSummary(ctx, groups, selectedCount, pageWidth, pageHeight, orderUrl = "") {
-    const margin = 72;
-    const shift = orderUrl ? 226 : 0; // sipariş kutusunun yeri
+    const margin = 40, width = pageWidth - margin * 2;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, pageWidth, pageHeight);
     ctx.fillStyle = "#6d5dfc";
-    ctx.fillRect(0, 0, pageWidth, 18);
-    ctx.textBaseline = "top";
+    ctx.fillRect(0, 0, pageWidth, 10);
+    ctx.textBaseline = "middle";
     ctx.textAlign = "left";
-    const links = orderUrl ? [drawOrderBanner(ctx, orderUrl, margin, pageWidth)] : [];
-    ctx.fillStyle = "#6d5dfc";
-    ctx.font = "800 28px 'Segoe UI',sans-serif";
-    ctx.fillText("UN REAL  •  MODEL ARŞİVİ", margin, 88 + shift);
     ctx.fillStyle = "#211f2b";
-    ctx.font = "900 65px 'Segoe UI',sans-serif";
-    ctx.fillText("GÜNCEL MODELLER", margin, 150 + shift);
-    ctx.font = "600 25px 'Segoe UI',sans-serif";
+    fitText(ctx, "UN REAL GÜNCEL MODELLER", margin, 58, 720, 900, 44);
     ctx.fillStyle = "#777486";
-    ctx.fillText("Katalog tarihi: " + formatDate(todayISO()), margin, 244 + shift);
+    ctx.textAlign = "right";
+    fitText(ctx, `${selectedCount} model · ${formatDate(todayISO())}`, pageWidth - margin, 60, 400, 700, 27);
+    ctx.textAlign = "left";
+    const links = orderUrl ? [drawOrderBanner(ctx, orderUrl, margin, 104, width)] : [];
 
-    ctx.fillStyle = "#f3f1ff";
-    ctx.fillRect(margin, 323 + shift, pageWidth - margin * 2, 154);
-    ctx.fillStyle = "#211f2b";
-    ctx.font = "900 54px 'Segoe UI',sans-serif";
-    ctx.fillText(String(selectedCount), margin + 33, 342 + shift);
-    ctx.fillText(String(groups.length), pageWidth / 2 + 24, 342 + shift);
-    ctx.fillStyle = "#777486";
-    ctx.font = "700 21px 'Segoe UI',sans-serif";
-    ctx.fillText("TOPLAM FARKLI MODEL", margin + 33, 422 + shift);
-    ctx.fillText("KATEGORİ SAYISI", pageWidth / 2 + 24, 422 + shift);
-
-    ctx.fillStyle = "#211f2b";
-    ctx.font = "900 34px 'Segoe UI',sans-serif";
-    ctx.fillText("KATEGORİLERE GÖRE İÇİNDEKİLER", margin, 538 + shift);
-
-    const maxRows = 17;
-    const columns = Math.max(1, Math.ceil(groups.length / maxRows));
-    const rows = Math.ceil(groups.length / columns);
-    const colWidth = (pageWidth - 2*margin) / columns;
-    const rowHeight = Math.min(55, (930 - shift) / Math.max(1, rows));
-    const nameFont = Math.max(14, Math.min(25, colWidth / 20));
-    const countFont = Math.max(13, nameFont - 3);
-    const entriesTop = 630 + shift;
+    const top = 104 + (orderUrl ? 104 : 0);
+    const gap = 20, colWidth = (width - gap * (SUMMARY_COLUMNS - 1)) / SUMMARY_COLUMNS;
     let nextPage = 2;
     groups.forEach((group, index) => {
-      const pagesInCategory = Math.ceil(group.products.length / 2);
       const startPage = nextPage;
-      const endPage = startPage + pagesInCategory - 1;
-      nextPage += pagesInCategory;
-      const col = Math.floor(index / rows);
-      const row = index % rows;
-      const x = margin + col * colWidth;
-      const y = entriesTop + row * rowHeight;
-      if (row % 2 === 0) {
-        ctx.fillStyle = "#f8f7fc";
-        ctx.fillRect(x, y - 3, colWidth - 7, rowHeight - 1);
-      }
-      ctx.font = "800 " + nameFont + "px 'Segoe UI',sans-serif";
-      ctx.fillStyle = "#211f2b";
-      const maxWidth = colWidth * .44;
-      let name = group.name;
-      while (name.length > 3 && ctx.measureText(name).width > maxWidth) name = name.slice(0, -2).trimEnd() + "…";
-      ctx.fillText(name, x + 9, y + 8);
-      ctx.font = "700 " + countFont + "px 'Segoe UI',sans-serif";
-      ctx.fillStyle = "#6d5dfc";
-      ctx.fillText(group.products.length + " model", x + colWidth * .47, y + 8);
-      ctx.font = "600 " + Math.max(12, countFont - 3) + "px 'Segoe UI',sans-serif";
+      nextPage += Math.ceil(group.products.length / 2);
+      const endPage = nextPage - 1;
+      const x = margin + (index % SUMMARY_COLUMNS) * (colWidth + gap);
+      const y = top + Math.floor(index / SUMMARY_COLUMNS) * SUMMARY_ROW;
+      const mid = y + (SUMMARY_ROW - 6) / 2;
+      ctx.fillStyle = "#f3f1ff";
+      ctx.fillRect(x, y, colWidth, SUMMARY_ROW - 6);
       ctx.fillStyle = "#777486";
-      ctx.fillText(startPage === endPage ? "s. " + startPage : "s. " + startPage + "–" + endPage, x + colWidth * .73, y + 9);
+      ctx.textAlign = "right";
+      const pagesWidth = fitText(ctx, startPage === endPage ? "s. " + startPage : "s. " + startPage + "–" + endPage, x + colWidth - 12, mid, 110, 600, 22);
+      ctx.textAlign = "left";
+      const count = String(group.products.length);
+      ctx.fillStyle = "#211f2b";
+      const nameWidth = fitText(ctx, group.name, x + 12, mid, colWidth - pagesWidth - 90, 800, 26);
+      ctx.fillStyle = "#6d5dfc";
+      fitText(ctx, count, x + 12 + nameWidth + 12, mid, 50, 800, 26);
     });
-
-    ctx.font = "600 21px 'Segoe UI',sans-serif";
-    ctx.fillStyle = "#777486";
-    ctx.fillText("Sayılar stok adedi değil, farklı model sayısıdır.", margin, pageHeight - 164);
-    ctx.font = "600 19px 'Segoe UI',sans-serif";
-    ctx.fillText("Birden fazla kategoriye ait modeller birden fazla bölümde yer alabilir.", margin, pageHeight - 125);
-    ctx.textAlign = "center";
-    ctx.font = "600 20px 'Segoe UI',sans-serif";
-    ctx.fillStyle = "#9b97a6";
-    ctx.fillText("1 / " + (nextPage - 1), pageWidth / 2, pageHeight - 57);
-    ctx.textAlign = "left";
     return links;
   }
 
@@ -2142,11 +2103,12 @@
     const canvas = document.createElement("canvas");
     try {
     canvas.width = pageWidth;
-    canvas.height = pageHeight;
-    const summaryLinks = drawCatalogSummary(canvas.getContext("2d", {alpha:false}), groups, selectedCount, pageWidth, pageHeight, orderUrl);
+    const coverHeight = summaryHeight(groups, orderUrl);
+    canvas.height = coverHeight;
+    const summaryLinks = drawCatalogSummary(canvas.getContext("2d", {alpha:false}), groups, selectedCount, pageWidth, coverHeight, orderUrl);
     const summaryBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .86));
     if (!summaryBlob) throw new Error("Katalog özet sayfası oluşturulamadı.");
-    pages.push({blob:summaryBlob, width:pageWidth, height:pageHeight, links:summaryLinks});
+    pages.push({blob:summaryBlob, width:pageWidth, height:coverHeight, links:summaryLinks});
     canvas.width = 1;
     canvas.height = 1;
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -2250,15 +2212,16 @@
       const contentObj = pageObj + 2;
       const jpeg = new Uint8Array(await pages[i].blob.arrayBuffer());
 
-      const sx = 595.28 / pages[i].width, sy = 841.89 / pages[i].height;
+      const sx = 595.28 / pages[i].width;
+      const ptHeight = +(pages[i].height * sx).toFixed(2); // kapak kısa, ürün sayfaları A4
       const annots = (pages[i].links || []).map(l => {
-        const rect = [l.x * sx, 841.89 - (l.y + l.h) * sy, (l.x + l.w) * sx, 841.89 - l.y * sy].map(n => n.toFixed(2)).join(" ");
+        const rect = [l.x * sx, ptHeight - (l.y + l.h) * sx, (l.x + l.w) * sx, ptHeight - l.y * sx].map(n => n.toFixed(2)).join(" ");
         const uri = new URL(l.url).href.replace(/[\\()]/g, "\\$&");
         return `<< /Type /Annot /Subtype /Link /Rect [${rect}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`;
       }).join(" ");
 
       startObj(pageObj);
-      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im${i+1} ${imageObj} 0 R >> >> /Contents ${contentObj} 0 R${annots ? ` /Annots [ ${annots} ]` : ""} >>\n`);
+      push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 ${ptHeight}] /Resources << /XObject << /Im${i+1} ${imageObj} 0 R >> >> /Contents ${contentObj} 0 R${annots ? ` /Annots [ ${annots} ]` : ""} >>\n`);
       endObj();
 
       startObj(imageObj);
@@ -2267,7 +2230,7 @@
       push("\nendstream\n");
       endObj();
 
-      const stream = `q\n595.28 0 0 841.89 0 0 cm\n/Im${i+1} Do\nQ\n`;
+      const stream = `q\n595.28 0 0 ${ptHeight} 0 0 cm\n/Im${i+1} Do\nQ\n`;
       const streamBytes = enc.encode(stream);
       startObj(contentObj);
       push(`<< /Length ${streamBytes.length} >>\nstream\n`);
@@ -2299,7 +2262,7 @@
     if (!selected.length) return toast("PDF için aktif ürün seçin.");
     const groups = groupByCategory(selected);
     const pages = 1 + catalogPageList(groups).length;
-    $("pdfSelectedCount").textContent = `${selected.length} farklı model, ${groups.length} kategori ve ${pages} sayfa hazırlanacak. İlk sayfa kategori özeti olacak.`;
+    $("pdfSelectedCount").textContent = `${selected.length} farklı model, ${groups.length} kategori ve ${pages} sayfa hazırlanacak. İlk sayfa kısa kategori özeti olacak.`;
     $("pdfStatus").textContent = "";
     $("pdfCreateBtn").hidden = false;
     $("pdfCreateBtn").disabled = false;
@@ -2332,7 +2295,7 @@
       preparedPdf = new File([blob], `${showPrices ? "fiyatli" : "fiyatsiz"}-guncel-modeller-${todayISO()}.pdf`, {type:"application/pdf"});
       $("pdfStatus").textContent = `Hazır: ${selected.length} farklı model · ${groups.length} kategori · ${pageCount} sayfa · ${(blob.size / 1048576).toFixed(1)} MB`;
       $("pdfDownload").disabled = false;
-      preparedMessage = orderUrl ? `Merhaba, güncel kataloğumuz ekte. ${ORDER_TEXT}\n${orderUrl}` : "";
+      preparedMessage = orderUrl ? orderMessageText(orderUrl) : "";
       $("pdfMessageRow").hidden = !orderUrl;
       let canSharePdf = false;
       try { canSharePdf = !!(navigator.share && navigator.canShare && navigator.canShare({files:[preparedPdf]})); } catch (_) { /* Download always available */ }
