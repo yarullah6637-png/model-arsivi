@@ -305,12 +305,12 @@
         <label><input type="radio" name="pdfPrice" value="show" checked> Göster</label>
         <label><input type="radio" name="pdfPrice" value="hide"> Gösterme</label>
       </div>
-      <label>PDF'e sipariş linki eklensin mi?</label>
+      <label>Sipariş linki PDF'e ve mesaja eklensin mi?</label>
       <div class="pdf-price-options" role="radiogroup" aria-label="Sipariş linki">
         <label><input type="radio" name="pdfLink" value="show" checked> Ekle</label>
         <label><input type="radio" name="pdfLink" value="hide"> Ekleme</label>
       </div>
-      <p class="pdf-settings-hint" id="pdfLinkHint" hidden>Web sitesinde fiyatlar göründüğü için fiyatsız PDF'e link eklenmez. Yine de isterseniz “Ekle”yi seçin.</p>
+      <p class="pdf-settings-hint" id="pdfLinkHint" hidden>Web sitesinde fiyatlar göründüğü için fiyatsız gönderimde link eklenmez. Yine de isterseniz “Ekle”yi seçin.</p>
       <button type="button" id="pdfCreateBtn">PDF Oluştur</button>
       <p id="pdfStatus" role="status" aria-live="polite"></p>
       <div class="detail-actions"><button class="primary" id="pdfDownload" disabled>PDF’yi İndir</button><button class="primary" id="pdfShare" disabled>Paylaş</button></div>
@@ -2290,6 +2290,7 @@
   }
 
   let preparedPdf = null;
+  let preparedMessage = ""; // PDF ile birlikte giden yazı ve link
   let pdfBusy = false;
 
   function shareSelected() {
@@ -2331,6 +2332,7 @@
       preparedPdf = new File([blob], `${showPrices ? "fiyatli" : "fiyatsiz"}-guncel-modeller-${todayISO()}.pdf`, {type:"application/pdf"});
       $("pdfStatus").textContent = `Hazır: ${selected.length} farklı model · ${groups.length} kategori · ${pageCount} sayfa · ${(blob.size / 1048576).toFixed(1)} MB`;
       $("pdfDownload").disabled = false;
+      preparedMessage = orderUrl ? `Merhaba, güncel kataloğumuz ekte. ${ORDER_TEXT}\n${orderUrl}` : "";
       $("pdfMessageRow").hidden = !orderUrl;
       let canSharePdf = false;
       try { canSharePdf = !!(navigator.share && navigator.canShare && navigator.canShare({files:[preparedPdf]})); } catch (_) { /* Download always available */ }
@@ -2356,7 +2358,8 @@
     if (!preparedPdf) return;
     $("pdfShare").disabled = true;
     try {
-      await navigator.share({title:"Güncel Modeller", files:[preparedPdf]});
+      // iPhone'da WhatsApp bu yazıyı PDF'in altında açıklama olarak gösterir. Yazı varken başlık gönderilmez, yoksa ikisi birleşebilir.
+      await navigator.share({files:[preparedPdf], ...(preparedMessage ? {text:preparedMessage} : {title:"Güncel Modeller"})});
     } catch (err) {
       if (err.name !== "AbortError") $("pdfStatus").textContent = "PDF hazır, ancak paylaşım açılamadı. PDF’yi İndir düğmesiyle kaydedip gönderebilirsiniz.";
     } finally { $("pdfShare").disabled = false; }
@@ -2368,7 +2371,7 @@
     $("pdfLinkHint").hidden = !hidePrices;
   }));
   $("pdfCopyMessage").addEventListener("click", async () => {
-    const text = `${ORDER_TEXT}\n${catalogPublicUrl()}`;
+    const text = preparedMessage;
     try { await navigator.clipboard.writeText(text); $("pdfCopyMessage").textContent = "Kopyalandı ✓"; setTimeout(() => $("pdfCopyMessage").textContent = "Sipariş Mesajını Kopyala", 2300); }
     catch (_) { prompt("Mesajı kopyalayın:", text); }
   });
